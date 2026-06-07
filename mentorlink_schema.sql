@@ -1,7 +1,7 @@
 -- ============================================================
 --  IFRI MentorLink — Schéma de base de données
 --  SGBD : PostgreSQL / Supabase
---  Version : FINALE (humanisée + compatible Supabase)
+--  Version : FINALE v2 (colonnes sessions complétées)
 -- ============================================================
 
 
@@ -125,15 +125,21 @@ CREATE TABLE IF NOT EXISTS matches (
 --    Les séances planifiées entre mentor et mentoré
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS sessions (
-    id          SERIAL PRIMARY KEY,
-    mentor_id   INT         NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    mentore_id  INT         NOT NULL REFERENCES users(id),
-    skill_id    INT         NOT NULL REFERENCES skills(id),
-    format      VARCHAR(15) NOT NULL CHECK (format IN ('presentiel', 'en_ligne')),
-    date_heure  TIMESTAMP   NOT NULL,
-    duree       INT         NOT NULL,   -- durée en minutes
-    statut      VARCHAR(15) NOT NULL CHECK (statut IN ('en_attente', 'confirmee', 'annulee', 'terminee')),
-    created_at  TIMESTAMP   DEFAULT NOW(),
+    id            SERIAL PRIMARY KEY,
+    mentor_id     INT         NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    mentore_id    INT         NOT NULL REFERENCES users(id),
+    skill_id      INT         NOT NULL REFERENCES skills(id),
+    format        VARCHAR(15) NOT NULL CHECK (format IN ('presentiel', 'en_ligne')),
+    date_heure    TIMESTAMP   NOT NULL,
+    duree         INT         NOT NULL,                  -- durée en minutes
+    statut        VARCHAR(15) NOT NULL CHECK (statut IN ('en_attente', 'confirmee', 'annulee', 'terminee')),
+
+    -- Informations pratiques de la session
+    sujet         VARCHAR(200),                          -- ex: "Revue Architecture de Soutenance"
+    lien_reunion  VARCHAR(300),                          -- lien Google Meet / Discord / Zoom (si en_ligne)
+    lieu          VARCHAR(200),                          -- ex: "Labo Informatique - IFRI" (si présentiel)
+
+    created_at    TIMESTAMP   DEFAULT NOW(),
     CONSTRAINT session_different_users CHECK (mentor_id <> mentore_id)
 );
 
@@ -196,15 +202,15 @@ CREATE INDEX IF NOT EXISTS idx_reviews_created_at  ON reviews(created_at DESC);
 -- ------------------------------------------------------------
 CREATE OR REPLACE VIEW mentor_review_stats AS
 SELECT
-    u.id                            AS mentor_id,
+    u.id                             AS mentor_id,
     u.nom,
     u.prenom,
     u.photo_profil,
     u.filiere,
     u.niveau,
-    COUNT(r.id)                     AS total_avis,
+    COUNT(r.id)                      AS total_avis,
     ROUND(AVG(r.rating)::NUMERIC, 1) AS note_moyenne,
-    MAX(r.created_at)               AS dernier_avis
+    MAX(r.created_at)                AS dernier_avis
 FROM users u
 LEFT JOIN reviews r ON r.mentor_id = u.id
 GROUP BY u.id, u.nom, u.prenom, u.photo_profil, u.filiere, u.niveau;
