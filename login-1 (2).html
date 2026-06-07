@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - IFRI MentorLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+            --radius-md: 8px;
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .login-container { background: white; padding: 40px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); width: 100%; max-width: 450px; border: 1px solid var(--border-color); }
+        .brand-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; justify-content: center; }
+        .brand-logo { background-color: var(--primary-color); color: white; width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .brand-name { font-weight: 700; font-size: 20px; color: var(--primary-color); }
+        h1 { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 24px; color: var(--text-main); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text-main); }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i { position: absolute; left: 14px; color: var(--text-muted); font-size: 16px; }
+        .input-wrapper input { width: 100%; padding: 12px 14px 12px 42px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 15px; transition: border-color 0.2s; outline: none; }
+        .input-wrapper input:focus { border-color: var(--primary-color); }
+        .btn-submit { width: 100%; padding: 12px; background-color: var(--primary-color); color: white; border: none; border-radius: var(--radius-md); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; }
+        .btn-submit:hover { background-color: var(--primary-hover); }
+        .divider { display: flex; align-items: center; text-align: center; color: var(--text-muted); font-size: 13px; margin: 24px 0; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border-color); }
+        .divider:not(:empty)::before { margin-right: .5em; }
+        .divider:not(:empty)::after { margin-left: .5em; }
+        a { color: var(--primary-color); text-decoration: none; font-weight: 500; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="brand-header">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="brand-name">IFRI MentorLink</span>
+        </div>
+        <h1>Portail de Connexion Unique</h1>
+
+        <form action="dashboard-1.html" method="GET">
+            <div class="form-group">
+                <label>Identifiant académique / Email</label>
+                <div class="input-wrapper">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input type="text" name="username" placeholder="fid.dossa@ifri.uac.bj" value="fid.dossa@ifri.uac.bj" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="••••••••" value="password123" required>
+                </div>
+            </div>
+            
+            <div style="text-align: right; margin-bottom: 24px; font-size: 13px;">
+                <a href="#">Mot de passe oublié ?</a>
+            </div>
+            
+            <button type="submit" class="btn-submit">Se connecter</button>
+        </form>
+
+        <div class="divider">OU</div>
+        <p style="font-size: 14px; color: var(--text-muted); text-align: center;">Pas encore inscrit ? <a href="register-1.html">Créer un compte étudiant</a></p>
+    </div>
+
+</body>
+</html>
