@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie - IFRI MentorLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --radius-md: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        html, body { height: 100%; }
+        body { background-color: var(--bg-light); height: 100%; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .page-topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 20; }
+        .menu-toggle { display: none; border: none; background: transparent; color: var(--primary-color); font-size: 22px; cursor: pointer; }
+        .app-layout { display: grid; grid-template-columns: 220px 1fr; width: 100%; height: calc(100% - 48px); min-height: 0; }
+        .sidebar-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+        .sidebar-title { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+        .sidebar .menu-item { padding: 10px 14px; font-size: 13px; }
+        .sidebar .logout-link { color: #ef4444; }
+
+        /* SIDEBAR */
+        .sidebar { background-color: #ffffff; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 16px 12px; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 6px; color: var(--primary-color); font-size: 13px; font-weight: 600; margin-bottom: 0; padding-left: 0; text-decoration: none; }
+        .brand-logo { background-color: var(--primary-color); color: white; width: 24px; height: 24px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+        .brand-name { font-weight: 600; font-size: 13px; color: var(--primary-color); }
+        .menu { display: flex; flex-direction: column; gap: 6px; flex-grow: 1; }
+        .menu-item, .menu-item a { display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: var(--radius-md); transition: all 0.16s ease; }
+        .menu-item:hover { background-color: #f1f5f9; color: var(--text-main); }
+        .menu-item.active { background-color: #eff6ff; color: var(--primary-color); font-weight: 600; }
+
+        /* MESSAGES STRUCT */
+        .messaging-grid { display: grid; grid-template-columns: 320px 1fr; height: 100%; min-height: 0; background: white; padding-top: 16px; }
+        .discussions-list { border-right: 1px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }
+        .discussion-header { padding: 24px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .collapse-message-column { border: 1px solid var(--border-color); background: white; color: var(--text-main); border-radius: 999px; padding: 8px 12px; font-size: 13px; cursor: pointer; transition: all 0.18s ease; }
+        .collapse-message-column:hover { background-color: #f8fafc; }
+        .collapse-message-column.active { background-color: #eff6ff; border-color: transparent; color: var(--primary-color); }
+        .activity-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 24px 0; }
+        .activity-item { display: inline-flex; align-items: center; justify-content: center; padding: 10px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: white; color: var(--text-main); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; text-decoration: none; }
+        .activity-item:hover, .activity-item.active { background-color: #eff6ff; border-color: transparent; color: var(--primary-color); }
+        .discussion-item { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border-color); cursor: pointer; text-decoration: none; color: inherit; }
+        .discussion-item:hover, .discussion-item.active { background-color: #f8fafc; }
+        .discussion-item img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+        .discussion-item.hidden { display: none !important; }
+        .messaging-grid.collapsed { grid-template-columns: 0 1fr; }
+        .messaging-grid.collapsed .discussions-list { width: 0; min-width: 0; opacity: 0; pointer-events: none; }
+        .messaging-grid.collapsed .discussions-list .discussion-header,
+        .messaging-grid.collapsed .discussions-list .activity-menu,
+        .messaging-grid.collapsed .discussions-list .discussion-item { display: none; }
+        
+        .chat-area { display: flex; flex-direction: column; justify-content: space-between; background-color: #f8fafc; height: 100%; min-height: 0; }
+        .chat-header { background: white; border-bottom: 1px solid var(--border-color); height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; gap: 12px; }
+
+        /* Desktop: éléments mobile-only cachés par défaut */
+        .mobile-back-btn { display: none; }
+        .chat-header-contact { display: none; }
+        .chat-header-actions { display: none; }
+        .mobile-send-btn { display: none; }
+
+        .user-profile-nav { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; cursor: pointer; transition: opacity 0.2s; margin-left: auto; }
+        .user-profile-nav:hover { opacity: 0.85; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; transition: transform 0.2s; }
+        .user-profile-nav:hover .avatar { transform: scale(1.05); }
+
+        .chat-body { 
+            flex-grow: 1; 
+            padding: 32px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 16px; 
+        }
+        
+        /* FIX: Message row avec largeuer correcte */
+        .message-row { 
+            display: flex; 
+            flex-direction: column; 
+            max-width: 70%;
+            width: auto;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .message-row.sent { 
+            align-self: flex-end; 
+            align-items: flex-end; 
+        }
+        
+        .message-row.received { 
+            align-self: flex-start; 
+            align-items: flex-start; 
+        }
+        
+        /* FIX: Message texte avec word-break */
+        .message { 
+            padding: 12px 16px; 
+            border-radius: var(--radius-md); 
+            font-size: 14px; 
+            line-height: 1.5;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+        
+        .message.sent { 
+            background-color: var(--primary-color); 
+            color: white; 
+        }
+        
+        .message.received { 
+            background-color: white; 
+            border: 1px solid var(--border-color); 
+            color: var(--text-main); 
+        }
+        
+        .message-time { 
+            font-size: 11px; 
+            color: var(--text-muted); 
+            margin-top: 4px; 
+        }
+        
+        .chat-footer { 
+            background: white; 
+            border-top: 1px solid var(--border-color); 
+            padding: 16px 32px; 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+        }
+        
+        .input-message { 
+            flex-grow: 1; 
+            border: 1px solid var(--border-color); 
+            padding: 12px 16px; 
+            border-radius: var(--radius-md); 
+            outline: none; 
+            font-size: 14px; 
+        }
+        
+        .chat-footer i { 
+            color: var(--text-muted); 
+            font-size: 20px; 
+            cursor: pointer; 
+        }
+        
+        .chat-footer i:hover { 
+            color: var(--text-main); 
+        }
+        
+        .btn-primary { 
+            background-color: var(--primary-color); 
+            border: none; 
+            color: white; 
+            padding: 10px 20px; 
+            font-size: 14px; 
+            font-weight: 600; 
+            border-radius: var(--radius-md); 
+            cursor: pointer; 
+        }
+
+        /* ===================== BOTTOM NAV MOBILE ===================== */
+        .mobile-bottom-nav {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            /* ---- Global layout ---- */
+            html, body { overflow: hidden; height: 100%; }
+
+            .page-topbar { display: flex; }
+
+            /* Le body est déjà flex-column, on garde */
+            .app-layout {
+                display: block;
+                position: fixed;
+                top: 41px;
+                left: 0;
+                right: 0;
+                bottom: 60px; /* espace pour la bottom nav */
+                height: auto;
+                grid-template-columns: none;
+            }
+
+            /* ---- Sidebar cachée ---- */
+            .sidebar { display: none !important; }
+
+            /* ---- Mobile bottom nav ---- */
+            .mobile-bottom-nav {
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                background: white;
+                border-top: 1px solid var(--border-color);
+                padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 40;
+                height: 60px;
+            }
+            .mobile-bottom-nav a {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+                text-decoration: none;
+                color: var(--text-muted);
+                font-size: 10px;
+                font-weight: 500;
+                padding: 4px 12px;
+                border-radius: 12px;
+                transition: color 0.15s;
+            }
+            .mobile-bottom-nav a.active { color: var(--primary-color); }
+            .mobile-bottom-nav a i { font-size: 20px; }
+
+            /* ---- Messaging grid: conteneur relatif plein écran ---- */
+            .messaging-grid {
+                position: absolute;
+                inset: 0;
+                display: block;
+                background: white;
+                overflow: hidden;
+            }
+            .messaging-grid.collapsed { grid-template-columns: unset; }
+            .messaging-grid.collapsed .discussions-list { display: flex; }
+
+            /* ---- Vue liste des discussions ---- */
+            .discussions-list {
+                position: absolute;
+                inset: 0;
+                overflow-y: auto;
+                overflow-x: hidden;
+                background: white;
+                z-index: 10;
+                transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+                transform: translateX(0);
+                opacity: 1;
+                border-right: none;
+                display: flex;
+                flex-direction: column;
+            }
+            .discussions-list.slide-out {
+                transform: translateX(-100%);
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            /* Header liste style app mobile */
+            .discussion-header {
+                padding: 20px 20px 12px;
+                font-size: 22px;
+                font-weight: 700;
+                border-bottom: none;
+                background: white;
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                flex-shrink: 0;
+            }
+            .collapse-message-column { display: none; }
+
+            .activity-menu {
+                padding: 0 16px 12px;
+                gap: 8px;
+                grid-template-columns: repeat(4, auto);
+                overflow-x: auto;
+                scrollbar-width: none;
+                flex-shrink: 0;
+            }
+            .activity-menu::-webkit-scrollbar { display: none; }
+            .activity-item {
+                white-space: nowrap;
+                padding: 7px 14px;
+                font-size: 12px;
+            }
+
+            .discussion-item {
+                padding: 14px 20px;
+                border-bottom: 1px solid #f1f5f9;
+                flex-shrink: 0;
+            }
+            .discussion-item img { width: 48px; height: 48px; }
+
+            /* ---- Vue chat (slide depuis la droite) ---- */
+            .chat-area {
+                position: absolute;
+                inset: 0;
+                background: #f8fafc;
+                z-index: 20;
+                transform: translateX(100%);
+                opacity: 0;
+                transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+                pointer-events: none;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                justify-content: flex-start;
+            }
+            .chat-area.slide-in {
+                transform: translateX(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            /* ---- Chat header style WhatsApp ---- */
+            .chat-header {
+                padding: 0 12px 0 4px;
+                height: 62px;
+                background: white;
+                border-bottom: 1px solid var(--border-color);
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            /* Afficher éléments mobile-only */
+            .mobile-back-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: none;
+                border: none;
+                color: var(--primary-color);
+                font-size: 22px;
+                cursor: pointer;
+                padding: 8px 10px;
+                border-radius: 50%;
+                transition: background 0.15s;
+                flex-shrink: 0;
+            }
+            .mobile-back-btn:hover { background: #f1f5f9; }
+            .chat-header-contact {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex: 1;
+                min-width: 0;
+            }
+            .chat-header-contact img {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+            .chat-header-contact-info { min-width: 0; }
+            .chat-header-contact-info h3 {
+                font-size: 15px;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .chat-header-contact-info p {
+                font-size: 12px;
+                color: var(--primary-color);
+                font-weight: 500;
+            }
+            /* Cacher les éléments desktop dans le chat header */
+            .chat-header .user-profile-nav { display: none !important; }
+            .chat-header-actions {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            .chat-header-actions a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: none;
+                border: none;
+                color: var(--text-muted);
+                font-size: 18px;
+                cursor: pointer;
+                padding: 8px;
+                border-radius: 50%;
+                text-decoration: none;
+                transition: background 0.15s;
+            }
+            .chat-header-actions a:hover { background: #f1f5f9; }
+
+            /* ---- Chat body ---- */
+            .chat-body {
+                flex: 1;
+                padding: 12px 16px;
+                overflow-y: auto;
+                min-height: 0;
+            }
+            .message-row { max-width: 80%; }
+            .message { font-size: 14px; padding: 10px 14px; }
+
+            /* ---- Chat footer ---- */
+            .chat-footer {
+                padding: 10px 12px;
+                gap: 10px;
+                background: white;
+                border-top: 1px solid var(--border-color);
+                flex-shrink: 0;
+            }
+            .btn-primary { display: none; }
+            .mobile-send-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--primary-color);
+                border: none;
+                color: white;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                font-size: 16px;
+                cursor: pointer;
+                flex-shrink: 0;
+                transition: background 0.15s;
+            }
+            .mobile-send-btn:hover { background: var(--primary-hover); }
+            .input-message { border-radius: 20px; padding: 10px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav">
+        <a href="dashboard-1.html">
+            <i class="fa-solid fa-chart-simple"></i>
+            Dashboard
+        </a>
+        <a href="matching.html">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Mentors
+        </a>
+        <a href="session.html">
+            <i class="fa-solid fa-calendar-days"></i>
+            Sessions
+        </a>
+        <a href="messages.html" class="active">
+            <i class="fa-regular fa-comment"></i>
+            Messages
+        </a>
+        <a href="profile-1.html">
+            <i class="fa-solid fa-user"></i>
+            Profil
+        </a>
+    </nav>
+
+    <header class="page-topbar">
+        <a href="index.html" class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="brand-name">IFRI MentorLink</span>
+        </a>
+        <button class="menu-toggle" aria-label="Ouvrir le menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-group">
+                <div class="sidebar-title">Navigation</div>
+                <a href="index.html" class="menu-item"><i class="fa-solid fa-house"></i> Accueil</a>
+                <a href="dashboard-1.html" class="menu-item"><i class="fa-solid fa-chart-simple"></i> Tableau de bord</a>
+                <a href="matching.html" class="menu-item"><i class="fa-solid fa-magnifying-glass"></i> Trouver un Mentor</a>
+                <a href="session.html" class="menu-item"><i class="fa-solid fa-calendar-days"></i> Mes Sessions</a>
+                <a href="messages.html" class="menu-item active"><i class="fa-regular fa-comment"></i> Messages</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-title">Espace</div>
+                <a href="profile-1.html" class="menu-item"><i class="fa-solid fa-user"></i> Profil</a>
+                <a href="login-1.html" class="menu-item logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a>
+            </div>
+        </aside>
+
+        <div class="messaging-grid">
+            <div class="discussions-list">
+                <div class="discussion-header">
+                    <span>Messages</span>
+                    <button type="button" class="collapse-message-column" aria-expanded="true">Fermer</button>
+                </div>
+                <div class="activity-menu">
+                    <button type="button" class="activity-item active" data-filter="activity">Activité</button>
+                    <button type="button" class="activity-item" data-filter="unread">Non lus</button>
+                    <button type="button" class="activity-item" data-filter="responses">Réponses</button>
+                    <button type="button" class="activity-item" data-filter="important">Important</button>
+                </div>
+                <div class="discussion-item active" data-category="activity">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100" alt="Conversation 1">
+                    <div>
+                        <h4 style="font-size: 14px; font-weight: 600;">Conversation 1</h4>
+                        <p style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">Nouvel échange récent</p>
+                    </div>
+                </div>
+                <div class="discussion-item" data-category="unread">
+                    <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=100" alt="Conversation 2">
+                    <div>
+                        <h4 style="font-size: 14px; font-weight: 600;">Conversation 2</h4>
+                        <p style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">Discussion à reprendre</p>
+                    </div>
+                </div>
+                <div class="discussion-item" data-category="responses">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=100" alt="Conversation 3">
+                    <div>
+                        <h4 style="font-size: 14px; font-weight: 600;">Conversation 3</h4>
+                        <p style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">Réponse en attente</p>
+                    </div>
+                </div>
+                <div class="discussion-item" data-category="important">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100" alt="Conversation 4">
+                    <div>
+                        <h4 style="font-size: 14px; font-weight: 600;">Conversation 4</h4>
+                        <p style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">Message important à relire</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div class="chat-header">
+                    <!-- Bouton retour (mobile only) -->
+                    <button class="mobile-back-btn" id="backToList" aria-label="Retour">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <!-- Contact info -->
+                    <div class="chat-header-contact">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100" alt="Photo du mentor">
+                        <div class="chat-header-contact-info">
+                            <h3 style="font-size: 16px; font-weight: 600;">Mentor dédié</h3>
+                            <p style="font-size: 12px; color: var(--primary-color); font-weight: 500;">En ligne</p>
+                        </div>
+                    </div>
+                    <!-- Actions desktop -->
+                    <a href="profile-1.html" class="user-profile-nav">
+                        <div style="text-align: right;">
+                            <p style="font-size: 14px; font-weight: 600;">Étudiant IFRI</p>
+                            <p style="font-size: 12px; color: var(--text-muted);">Étudiant IFRI</p>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150" alt="Profil étudiant" class="avatar">
+                    </a>
+                    <!-- Actions mobile -->
+                    <div class="chat-header-actions">
+                        <a href="profile-1.html" title="Voir le profil"><i class="fa-solid fa-circle-info"></i></a>
+                    </div>
+                </div>
+
+                <div class="chat-body">
+                    <div class="message-row received">
+                        <div class="message received">Sélectionnez une conversation dans la colonne de gauche pour afficher les échanges.</div>
+                    </div>
+                </div>
+
+                <div class="chat-footer">
+                    <i class="fa-regular fa-image"></i>
+                    <i class="fa-solid fa-paperclip"></i>
+                    <input type="text" class="input-message" placeholder="Tapez votre message ici...">
+                    <i class="fa-regular fa-face-smile"></i>
+                    <button class="btn-primary">
+                        Envoyer <i class="fa-solid fa-paper-plane" style="color:white; font-size:12px;"></i>
+                    </button>
+                    <button class="mobile-send-btn" aria-label="Envoyer">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const activityButtons = document.querySelectorAll('.activity-item');
+        const discussionItems = document.querySelectorAll('.discussion-item');
+        const collapseButton = document.querySelector('.collapse-message-column');
+        const messagingGrid = document.querySelector('.messaging-grid');
+        const discussionsList = document.querySelector('.discussions-list');
+        const chatArea = document.querySelector('.chat-area');
+        const backBtn = document.getElementById('backToList');
+
+        // ---- Filtre onglets: appliqué immédiatement, sans transition ----
+        let currentFilter = 'activity';
+
+        function applyActivityFilter(filter) {
+            currentFilter = filter;
+            discussionItems.forEach(item => {
+                const match = item.dataset.category === filter;
+                // Forcer display immédiatement, sans requestAnimationFrame
+                item.style.display = match ? '' : 'none';
+                item.classList.toggle('hidden', !match);
+            });
+        }
+
+        activityButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                activityButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                applyActivityFilter(button.dataset.filter);
+            });
+        });
+
+        // Appliquer le filtre initial immédiatement au chargement
+        applyActivityFilter('activity');
+
+        // ---- Desktop: collapse discussion list ----
+        collapseButton?.addEventListener('click', () => {
+            const collapsed = messagingGrid?.classList.toggle('collapsed');
+            if (collapsed) {
+                collapseButton.textContent = 'Ouvrir';
+                collapseButton.classList.add('active');
+                collapseButton.setAttribute('aria-expanded', 'false');
+            } else {
+                collapseButton.textContent = 'Fermer';
+                collapseButton.classList.remove('active');
+                collapseButton.setAttribute('aria-expanded', 'true');
+            }
+        });
+
+        // ---- Mobile: navigation entre vues ----
+        function isMobile() { return window.innerWidth <= 900; }
+
+        function openChat() {
+            discussionsList.classList.add('slide-out');
+            chatArea.classList.add('slide-in');
+        }
+
+        function closeChat() {
+            discussionsList.classList.remove('slide-out');
+            chatArea.classList.remove('slide-in');
+            // Ré-appliquer le filtre actif au retour sur la liste (fix latence)
+            applyActivityFilter(currentFilter);
+        }
+
+        discussionItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (isMobile()) {
+                    e.preventDefault();
+                    openChat();
+                }
+            });
+        });
+
+        backBtn?.addEventListener('click', closeChat);
+
+        // Reset propre au redimensionnement
+        window.addEventListener('resize', () => {
+            if (!isMobile()) {
+                discussionsList.classList.remove('slide-out');
+                chatArea.classList.remove('slide-in');
+            }
+        });
+    </script>
+</body>
+</html>

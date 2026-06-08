@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Mentor - IFRI MentorLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --radius-md: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        html { height: 100%; }
+        body { background-color: var(--bg-light); color: var(--text-main); min-height: 100%; width: 100%; display: flex; flex-direction: column; overflow: auto; }
+
+        .page-topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 20; }
+        .menu-toggle { display: none; border: none; background: transparent; color: var(--primary-color); font-size: 22px; cursor: pointer; }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 0; text-decoration: none; color: var(--primary-color); }
+        .brand-logo { background-color: var(--primary-color); color: white; width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .brand-name { font-weight: 700; font-size: 18px; }
+
+        .app-layout { display: grid; grid-template-columns: 260px 1fr; width: 100%; flex: 1; min-height: 0; }
+        .sidebar { background-color: white; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 24px 16px; justify-content: space-between; position: sticky; top: 0; height: calc(100vh - 72px); align-self: start; }
+        .sidebar-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+        .sidebar-title { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: var(--radius-md); transition: all 0.2s ease; }
+        .menu-item:hover { background-color: #f1f5f9; color: var(--text-main); }
+        .menu-item.active { background-color: #eff6ff; color: var(--primary-color); font-weight: 600; }
+        .logout-link { color: #ef4444; }
+
+        .main-panel { display: flex; flex-direction: column; min-height: 0; }
+        .content-area { padding: 40px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; margin-bottom: 24px; }
+        .btn-back:hover { color: var(--primary-color); }
+        .profile-card { background: white; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 32px; display: flex; gap: 32px; margin-bottom: 32px; }
+        .profile-card-img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+        .profile-main-info { flex: 1; }
+        .mentor-title-name { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+        .role-tag { display: inline-block; background-color: #f1f5f9; color: var(--text-main); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+        .stats-row { display: flex; gap: 24px; margin-top: 16px; }
+        .stat-item { font-size: 14px; color: var(--text-muted); }
+        .stat-item span { font-weight: 600; color: var(--text-main); }
+        .btn-action-primary { background-color: var(--primary-color); color: white; padding: 12px 24px; border: none; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-action-primary:hover { background-color: var(--primary-hover); }
+        .grid-details { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+        @media (max-width: 900px) {
+            .grid-details { grid-template-columns: 1fr !important; gap: 0 !important; }
+            .content-area { padding: 16px !important; }
+            .profile-card { flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 20px; }
+            .stats-row { justify-content: center; }
+        }
+        .details-section { background: white; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; }
+        .details-section h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-main); }
+        .details-section p { font-size: 14px; color: #334155; line-height: 1.6; }
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill-tag { background-color: #eff6ff; color: var(--primary-color); border: 1px solid #dbeafe; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+        .availability-list { display: flex; flex-direction: column; gap: 12px; }
+        .avail-item { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 10px 0; border-bottom: 1px dashed var(--border-color); }
+        .status-badge { background-color: #f0fdf4; color: #16a34a; padding: 4px 10px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+
+        
+        
+    
+        /* ===================== BOTTOM NAV MOBILE ===================== */
+        .mobile-bottom-nav { display: none; }
+
+        @media (max-width: 900px) {
+            html, body { overflow: hidden !important; height: 100% !important; }
+            .page-topbar { display: flex !important; }
+            .sidebar { display: none !important; }
+
+            .app-layout {
+                display: block !important;
+                position: fixed !important;
+                top: 0; left: 0; right: 0;
+                bottom: 60px !important;
+                height: auto !important;
+                grid-template-columns: none !important;
+                overflow-y: auto;
+            }
+
+            .mobile-bottom-nav {
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                background: white;
+                border-top: 1px solid var(--border-color);
+                padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+                position: fixed;
+                bottom: 0; left: 0; right: 0;
+                z-index: 100;
+                height: 60px;
+            }
+            .mobile-bottom-nav a {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                text-decoration: none;
+                color: var(--text-muted, #64748b);
+                font-size: 10px;
+                font-weight: 500;
+                padding: 4px 10px;
+                border-radius: 12px;
+                transition: color 0.15s;
+                white-space: nowrap;
+            }
+            .mobile-bottom-nav a.active { color: var(--primary-color, #2563eb); }
+            .mobile-bottom-nav a i { font-size: 20px; line-height: 1; }
+
+            .main-panel, .main-content, .content-area, .sessions-container { overflow-y: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav">
+        <a href="dashboard-1.html">
+            <i class="fa-solid fa-chart-simple"></i>
+            Dashboard
+        </a>
+        <a href="matching.html">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Mentors
+        </a>
+        <a href="session.html">
+            <i class="fa-solid fa-calendar-days"></i>
+            Sessions
+        </a>
+        <a href="messages.html">
+            <i class="fa-regular fa-comment"></i>
+            Messages
+        </a>
+        <a href="profile-1.html" class="active">
+            <i class="fa-solid fa-user"></i>
+            Profil
+        </a>
+    </nav>
+    <header class="page-topbar">
+        <a href="index.html" class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="brand-name">IFRI MentorLink</span>
+        </a>
+        <button class="menu-toggle" aria-label="Ouvrir le menu"><i class="fa-solid fa-bars"></i></button>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-group">
+                <div class="sidebar-title">Navigation</div>
+                <a href="index.html" class="menu-item"><i class="fa-solid fa-house"></i> Accueil</a>
+                <a href="dashboard-1.html" class="menu-item"><i class="fa-solid fa-chart-simple"></i> Tableau de bord</a>
+                <a href="matching.html" class="menu-item"><i class="fa-solid fa-magnifying-glass"></i> Trouver un Mentor</a>
+                <a href="session.html" class="menu-item"><i class="fa-solid fa-calendar-days"></i> Mes Sessions</a>
+                <a href="messages.html" class="menu-item"><i class="fa-regular fa-comment"></i> Messages</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-title">Espace</div>
+                <a href="profile-1.html" class="menu-item active"><i class="fa-solid fa-user"></i> Profil</a>
+                <a href="login-1.html" class="menu-item logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <div class="content-area">
+                <a href="matching.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Retour à la liste</a>
+                <div class="profile-card">
+                    <img class="profile-card-img" src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=100" alt="Photo du mentor">
+                    <div class="profile-main-info">
+                        <h1 class="mentor-title-name">Profil du mentor</h1>
+                        <span class="role-tag">Mentor dédié</span>
+                        <p style="color: var(--text-muted); font-size: 14px;"><i class="fa-solid fa-briefcase"></i> Mentor spécialiste en développement et préparation de projet</p>
+                        <div class="stats-row">
+                            <div class="stat-item"><span>4.9</span>/5 <i class="fa-solid fa-star" style="color: #eab308;"></i> (18 avis)</div>
+                            <div class="stat-item"><span>34</span> sessions réalisées</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-details">
+                    <div class="details-section">
+                        <h2>À propos de moi</h2>
+                        <p>Mentor spécialisé en développement fullstack, avec une expérience de projet autour de Laravel, Docker et architecture microservices. Toujours prêt à aider les étudiants à structurer leur projet et à préparer leur soutenance.</p>
+                    </div>
+                    <div class="details-section">
+                        <h2>Compétences</h2>
+                        <div class="skills-grid">
+                            <span class="skill-tag">Laravel</span>
+                            <span class="skill-tag">Docker</span>
+                            <span class="skill-tag">Vue.js</span>
+                            <span class="skill-tag">CI/CD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details-section">
+                    <h2>Disponibilités</h2>
+                    <div class="availability-list">
+                        <div class="avail-item"><span>Lundi 14h - 16h</span><span class="status-badge">Libre</span></div>
+                        <div class="avail-item"><span>Mercredi 10h - 12h</span><span class="status-badge">Libre</span></div>
+                        <div class="avail-item"><span>Vendredi 15h - 17h</span><span class="status-badge">Occupé</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        menuToggle?.addEventListener('click', () => sidebar?.classList.toggle('open'));
+        document.querySelectorAll('.sidebar a').forEach(link => link.addEventListener('click', () => sidebar?.classList.remove('open')));
+    </script>
+</body>
+</html>
