@@ -1,74 +1,69 @@
 # accounts/admin.py
-
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext_lazy as _
 
-from .models import User, Profile, Competence
+from .models import Disponibilite, Skill, User, UserSkill
 
 
-class ProfileInline(admin.StackedInline):
-    model = Profile
-    can_delete = False
-    verbose_name = "Profil"
-    verbose_name_plural = "Profil"
-    fields = ("photo", "filiere", "niveau", "bio", "disponibilites", "interets")
-    # extra=0 : ne pas afficher de formulaire vide pour "ajouter" un profil
-    # (il est créé automatiquement par le signal)
-    extra = 0
+class UserSkillInline(admin.TabularInline):
+    model  = UserSkill
+    extra  = 1
+    fields = ("skill", "type", "niveau")
 
 
-class CompetenceInline(admin.TabularInline):
-    model = Competence
-    extra = 1
-    fields = ("matiere", "type")
+class DisponibiliteInline(admin.TabularInline):
+    model  = Disponibilite
+    extra  = 1
+    fields = ("jour", "heure_debut", "heure_fin")
 
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-
-    list_display = ("email", "first_name", "last_name", "phone_number", "is_active", "date_joined")
-    list_filter = ("is_active", "is_staff", "date_joined")
-    search_fields = ("email", "first_name", "last_name", "phone_number")
-    ordering = ("-date_joined",)
+    list_display  = ("email", "prenom", "nom", "filiere", "niveau")
+    list_filter   = ("filiere", "niveau")
+    search_fields = ("email", "prenom", "nom", "telephone")
+    ordering      = ("email",)
 
     fieldsets = (
-        (None, {"fields": ("email", "password")}),
-        (_("Informations personnelles"), {"fields": ("first_name", "last_name", "phone_number")}),
-        (_("Permissions"), {"fields": ("is_active", "is_staff", "is_superuser")}),
-        (_("Dates"), {"fields": ("last_login", "date_joined")}),
+        (None, {
+            "fields": ("email", "password")
+        }),
+        (_("Informations personnelles"), {
+            "fields": ("prenom", "nom", "telephone",
+                       "photo_profil", "filiere", "niveau", "bio")
+        }),
     )
 
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
-            "fields": ("email", "phone_number", "first_name", "last_name", "password1", "password2"),
+            "fields": ("email", "prenom", "nom", "telephone",
+                       "filiere", "niveau", "password1", "password2"),
         }),
     )
 
     def get_inlines(self, request, obj=None):
-        """
-        Logique clé :
-        - obj=None  → on est en train de CRÉER un nouvel utilisateur
-                      → on n'affiche PAS les inlines
-                      → le signal créera le profil automatiquement
-        - obj=<User> → on est en train de MODIFIER un utilisateur existant
-                      → on affiche les inlines pour modifier profil et compétences
-        """
         if obj is None:
-            return []  # Aucun inline à la création
-        return [ProfileInline, CompetenceInline]  # Inlines à la modification
+            return []
+        return [UserSkillInline, DisponibiliteInline]
 
 
-@admin.register(Profile)
-class ProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "filiere", "niveau", "updated_at")
-    list_filter = ("filiere", "niveau")
-    search_fields = ("user__email", "user__first_name", "user__last_name")
+@admin.register(Skill)
+class SkillAdmin(admin.ModelAdmin):
+    list_display  = ("nom", "categorie")
+    search_fields = ("nom", "categorie")
 
 
-@admin.register(Competence)
-class CompetenceAdmin(admin.ModelAdmin):
-    list_display = ("user", "matiere", "type")
-    list_filter = ("type",)
-    search_fields = ("user__email", "matiere")
+@admin.register(UserSkill)
+class UserSkillAdmin(admin.ModelAdmin):
+    list_display  = ("user", "skill", "type")
+    list_filter   = ("type",)
+    search_fields = ("user__email", "skill__nom")
+
+
+@admin.register(Disponibilite)
+class DisponibiliteAdmin(admin.ModelAdmin):
+    list_display  = ("user", "jour", "heure_debut", "heure_fin")
+    list_filter   = ("jour",)
+    search_fields = ("user__email",)
