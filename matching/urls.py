@@ -18,12 +18,4 @@ urlpatterns = [
          views.SuggestionsView.as_view(),        name="suggestions"),
     path("mes-matches/",
          views.MesMatchesView.as_view(),         name="mes-matches"),
-
-    # ── Conversations ─────────────────────────────────────
-    path("conversations/",
-         views.ConversationListCreateView.as_view(), name="conversations"),
-
-    # ── Messages ──────────────────────────────────────────
-    path("conversations/<int:pk>/messages/",
-         views.MessageListCreateView.as_view(),  name="messages"),
 ]
