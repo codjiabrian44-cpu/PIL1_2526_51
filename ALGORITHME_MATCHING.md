@@ -1,6 +1,6 @@
 # Documentation de l'Algorithme de Matching
 
-Ce document explique simplement comment fonctionne l'algorithme de mise en relation entre mentors et mentorés (`matching_hach.py`). 
+Ce document explique simplement comment fonctionne l'algorithme de mise en relation entre mentors et mentorés (`matching.py`). 
 
 ## Comment est calculé le score ?
 L'algorithme donne une note sur **100 points** pour chaque paire d'étudiants. Ce score est la somme de 4 critères :
@@ -22,7 +22,7 @@ L'algorithme te fournit une fonction principale : `find_best_matches(user, limit
 
 ```python
 from accounts.models import User
-from .matching_hach import find_best_matches
+from .matching import find_best_matches
 
 # Imaginons que request.user est l'étudiant connecté qui cherche un mentor
 def get_mentors(request):
