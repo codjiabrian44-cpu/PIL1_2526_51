@@ -1,144 +1,114 @@
-# matching/algorithm.py
-"""
-Algorithme de matching IFRI_MentorLink
-=======================================
-Principe :
-  Un mentore cherche de l'aide sur une compétence (lacune).
-  Un mentor propose de l'aide sur cette même compétence (maitrise).
-  L'algorithme calcule un score de compatibilité entre 0 et 100.
+import datetime
+from typing import List, Dict, Any
+from accounts.models import User, Skill
+from .models import Match
 
-Critères de scoring :
-  1. Compétence commune          → 60 points (obligatoire)
-  2. Disponibilité commune       → 25 points
-  3. Même filière                → 10 points
-  4. Même format d'annonce       → 5 points
-"""
+def get_niveau_value(niveau_str: str) -> int:
+    """Convertit un niveau d'études en valeur numérique pour permettre les comparaisons."""
+    niveaux_map = {
+        'L1': 1, 'L2': 2, 'L3': 3,
+        'M1': 4, 'M2': 5, 'Alumni': 6
+    }
+    return niveaux_map.get(niveau_str, 0)
 
-from decimal import Decimal
-from .models import Annonce, Match
-from accounts.models import User, UserSkill
-
-
-def calculer_score(mentor: User, mentore: User, skill_id: int) -> Decimal:
+def check_time_overlap(dispos_a, dispos_b) -> float:
     """
-    Calcule le score de compatibilité entre un mentor et un mentoré
-    pour une compétence donnée.
-    Retourne un Decimal entre 0 et 100.
+    Calcule le temps total en commun (en heures) entre deux listes de disponibilités.
     """
-    score = Decimal('0')
+    heures_en_commun = 0.0
+    for da in dispos_a:
+        for db in dispos_b:
+            if da.jour == db.jour:
+                debut_max = max(da.heure_debut, db.heure_debut)
+                fin_min = min(da.heure_fin, db.heure_fin)
+                if debut_max < fin_min:
+                    delta = datetime.datetime.combine(datetime.date.today(), fin_min) - \
+                            datetime.datetime.combine(datetime.date.today(), debut_max)
+                    heures_en_commun += delta.total_seconds() / 3600.0
+    return heures_en_commun
 
-    # ── Critère 1 : Compétence commune (60 pts) ──────────────
-    # Le mentor doit maîtriser la compétence
-    mentor_maitrise = UserSkill.objects.filter(
-        user=mentor, skill_id=skill_id, type='maitrise'
-    ).exists()
+def calculate_match_score(user_a: User, user_b: User) -> Dict[str, Any]:
+    """
+    Calcule le score de compatibilité pondéré (max 100) entre user_a (mentoré) et user_b (mentor).
+    """
+    score = 0.0
+    details = {
+        "matched_competences": [],
+        "filiere_match": False,
+        "niveau_bonus": False,
+        "heures_communes": 0.0
+    }
+    
+    # 1. Compatibilité des compétences (50 points)
+    a_lacunes = set(user_a.skills.filter(type='lacune').values_list('skill__id', flat=True))
+    b_maitrises = set(user_b.skills.filter(type='maitrise').values_list('skill__id', flat=True))
+    
+    common_skill_ids = a_lacunes.intersection(b_maitrises)
+    
+    if common_skill_ids:
+        score += 50.0
+        details["matched_competences"] = list(common_skill_ids)
+    else:
+        return {"score": 0.0, "details": details}
 
-    # Le mentoré doit avoir cette compétence en lacune
-    mentore_lacune = UserSkill.objects.filter(
-        user=mentore, skill_id=skill_id, type='lacune'
-    ).exists()
+    # 2. Proximité des filières (15 points)
+    if user_a.filiere and user_b.filiere and user_a.filiere == user_b.filiere:
+        score += 15.0
+        details["filiere_match"] = True
+        
+    # 3. Logique de Niveau (10 points)
+    niveau_a = get_niveau_value(user_a.niveau)
+    niveau_b = get_niveau_value(user_b.niveau)
+    
+    if niveau_b >= niveau_a:
+        score += 10.0
+        details["niveau_bonus"] = True
 
-    if not (mentor_maitrise and mentore_lacune):
-        # Incompatibilité fondamentale — score nul
-        return Decimal('0')
+    # 4. Compatibilité Horaire (25 points)
+    heures_communes = check_time_overlap(user_a.disponibilites.all(), user_b.disponibilites.all())
+    details["heures_communes"] = round(heures_communes, 2)
+    
+    ratio_horaire = min(heures_communes / 2.0, 1.0)
+    score += ratio_horaire * 25.0
 
-    score += Decimal('60')
-
-    # ── Critère 2 : Disponibilités communes (25 pts) ─────────
-    jours_mentor  = set(
-        mentor.disponibilites.values_list('jour', flat=True)
-    )
-    jours_mentore = set(
-        mentore.disponibilites.values_list('jour', flat=True)
-    )
-    jours_communs = jours_mentor & jours_mentore
-
-    if jours_communs:
-        # Points proportionnels au nombre de jours communs (max 3)
-        points = min(len(jours_communs), 3) / 3 * 25
-        score += Decimal(str(round(points, 2)))
-
-    # ── Critère 3 : Même filière (10 pts) ────────────────────
-    if mentor.filiere and mentore.filiere:
-        if mentor.filiere.strip().lower() == mentore.filiere.strip().lower():
-            score += Decimal('10')
-
-    # ── Critère 4 : Format d'annonce compatible (5 pts) ──────
-    annonce_mentor  = Annonce.objects.filter(
-        user=mentor, skill_id=skill_id, type='offre', active=True
-    ).first()
-    annonce_mentore = Annonce.objects.filter(
-        user=mentore, skill_id=skill_id, type='demande', active=True
-    ).first()
-
-    if annonce_mentor and annonce_mentore:
-        f1 = annonce_mentor.format
-        f2 = annonce_mentore.format
-        # Compatible si l'un des deux accepte "les_deux" ou formats identiques
-        if f1 == f2 or f1 == 'les_deux' or f2 == 'les_deux':
-            score += Decimal('5')
-
-    return min(score, Decimal('100'))
-
+    return {"score": round(score, 2), "details": details}
 
 def lancer_matching(mentore: User) -> list:
     """
-    Lance l'algorithme complet pour un mentoré donné.
-
-    1. Récupère toutes les lacunes du mentoré
-    2. Pour chaque lacune, cherche les mentors qui maîtrisent cette compétence
-    3. Calcule le score pour chaque paire (mentor, mentoré, skill)
-    4. Sauvegarde les matches avec score >= 60 dans la table matches
-    5. Retourne la liste des matches créés ou mis à jour
-
-    Retourne : liste de dicts {mentor, mentore, skill, score}
+    Lance l'algorithme complet pour un mentoré donné, sauvegarde les matchs en BDD
+    et retourne la liste formatée pour les vues.
     """
     resultats = []
-
-    # Lacunes du mentoré
-    lacunes = UserSkill.objects.filter(
-        user=mentore, type='lacune'
-    ).select_related('skill')
-
-    if not lacunes.exists():
-        return []
-
-    for lacune in lacunes:
-        skill = lacune.skill
-
-        # Mentors qui maîtrisent cette compétence
-        mentors_potentiels = UserSkill.objects.filter(
-            type='maitrise', skill=skill
-        ).exclude(
-            user=mentore
-        ).select_related('user')
-
-        for us in mentors_potentiels:
-            mentor = us.user
-
-            score = calculer_score(mentor, mentore, skill.id)
-
-            if score < Decimal('60'):
-                continue  # Score trop bas — on ignore
-
-            # Sauvegarde ou mise à jour du match
-            match, created = Match.objects.update_or_create(
-                mentor=mentor,
-                mentore=mentore,
-                skill=skill,
-                defaults={'score': score}
-            )
-
-            resultats.append({
-                'match_id':   match.id,
-                'mentor_id':  mentor.id,
-                'mentor':     f"{mentor.prenom} {mentor.nom}",
-                'mentore_id': mentore.id,
-                'skill':      skill.nom,
-                'score':      float(score),
-                'created':    created,
-            })
-
-    # Trier par score décroissant
-    resultats.sort(key=lambda x: x['score'], reverse=True)
+    
+    # On cherche les mentors potentiels (tous les autres utilisateurs)
+    other_users = User.objects.filter(is_active=True).exclude(id=mentore.id)
+    
+    for mentor in other_users:
+        match_data = calculate_match_score(mentore, mentor)
+        score = match_data["score"]
+        
+        if score > 0:
+            for skill_id in match_data["details"]["matched_competences"]:
+                skill = Skill.objects.get(id=skill_id)
+                
+                # Sauvegarde en base de données pour que l'API et le frontend puissent l'utiliser
+                match, created = Match.objects.update_or_create(
+                    mentor=mentor,
+                    mentore=mentore,
+                    skill=skill,
+                    defaults={'score': score}
+                )
+                
+                resultats.append({
+                    'match_id':   match.id,
+                    'mentor_id':  mentor.id,
+                    'mentor':     f"{mentor.prenom} {mentor.nom}",
+                    'mentore_id': mentore.id,
+                    'skill':      skill.nom,
+                    'score':      float(score),
+                    'created':    created,
+                })
+                
+    # Trier par score décroissant pour le frontend
+    resultats = sorted(resultats, key=lambda x: x["score"], reverse=True)
     return resultats
