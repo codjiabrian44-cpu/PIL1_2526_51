@@ -84,8 +84,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class Skill(models.Model):
-    nom       = models.CharField(max_length=100)
-    categorie = models.CharField(max_length=100, blank=True, null=True)
+    nom = models.CharField(max_length=150)
 
     class Meta:
         managed  = False

@@ -34,6 +34,7 @@ INSTALLED_APPS = [
 
     # NOS APPLICATIONS
     'accounts',                  # Notre module Auth + Profils
+    'matching',                  # Module Matching + Messagerie
 ]
 
 # ─────────────────────────────────────────────

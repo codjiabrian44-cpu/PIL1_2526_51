@@ -51,8 +51,8 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Skill)
 class SkillAdmin(admin.ModelAdmin):
-    list_display  = ("nom", "categorie")
-    search_fields = ("nom", "categorie")
+    list_display  = ("nom",)
+    search_fields = ("nom",)
 
 
 @admin.register(UserSkill)

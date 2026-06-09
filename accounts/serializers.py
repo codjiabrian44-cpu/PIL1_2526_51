@@ -13,7 +13,7 @@ from .models import Disponibilite, Skill, User, UserSkill
 class SkillSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Skill
-        fields = ["id", "nom", "categorie"]
+        fields = ["id", "nom"]
 
 
 class UserSkillSerializer(serializers.ModelSerializer):
