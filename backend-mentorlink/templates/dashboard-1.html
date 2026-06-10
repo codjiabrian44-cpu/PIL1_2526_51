@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - IFRI MentorLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --warning-color: #f97316;
+            --radius-md: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        html, body { height: 100%; }
+        body { background-color: var(--bg-light); height: 100%; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .page-topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 20; }
+        .menu-toggle { display: none; border: none; background: transparent; color: var(--primary-color); font-size: 22px; cursor: pointer; }
+        .app-layout { display: grid; grid-template-columns: 220px 1fr; width: 100%; height: calc(100% - 72px); min-height: 0; }
+        .sidebar-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        .sidebar-title { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+        .sidebar .menu-item { padding: 10px 14px; font-size: 13px; }
+        .sidebar .logout-link { color: #ef4444; }
+        
+        /* Sidebar Styles */
+        .sidebar { background-color: white; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 16px 12px; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; text-decoration: none; }
+        .brand-logo { background-color: var(--primary-color); color: white; width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .brand-name { font-weight: 700; font-size: 18px; color: var(--primary-color); }
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .menu-item, .menu-item a { display: flex; align-items: center; gap: 10px; padding: 10px; color: var(--text-muted); text-decoration: none; font-weight: 500; border-radius: var(--radius-md); transition: all 0.16s; }
+        .menu-item.active a, .menu-item a:hover { background-color: #eff6ff; color: var(--primary-color); }
+        .logout-box { margin-top: auto; }
+        .logout-btn { display: flex; align-items: center; gap: 12px; padding: 12px; color: #ef4444; text-decoration: none; font-weight: 500; border-radius: var(--radius-md); }
+        .logout-btn:hover { background-color: #fef2f2; }
+
+        /* Main Content Panel */
+        .main-panel { display: flex; flex-direction: column; overflow-y: auto; height: 100%; }
+        .top-navbar { height: 64px; background-color: white; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text-main); }
+        .user-profile-header { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); }
+        
+        .content-area { padding: 40px; display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+        @media (max-width: 900px) {
+            .content-area { grid-template-columns: 1fr !important; padding: 20px !important; }
+            .recom-section { height: auto !important; }
+        }
+        
+        
+        /* Dashboard Blocks */
+        .welcome-card { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 32px; border-radius: var(--radius-md); margin-bottom: 32px; }
+        .welcome-card h1 { font-size: 24px; margin-bottom: 8px; font-weight: 700; }
+        .welcome-card p { opacity: 0.9; font-size: 15px; }
+        
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .section-header h2 { font-size: 18px; font-weight: 700; color: var(--text-main); }
+        
+        .sessions-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px; }
+        .session-card { background: white; border: 1px solid var(--border-color); padding: 20px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; }
+        .mentor-info { display: flex; align-items: center; gap: 14px; }
+        .mentor-info img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+        .mentor-details h4 { font-size: 15px; font-weight: 600; color: var(--text-main); }
+        .mentor-details p { font-size: 13px; color: var(--text-muted); }
+        
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge.warning { background-color: #fff7ed; color: #c2410c; }
+        .badge.success { background-color: #f0fdf4; color: #15803d; }
+        
+        /* Right recommendations column */
+        /* ===================== BOTTOM NAV MOBILE ===================== */
+        .mobile-bottom-nav { display: none; }
+
+        @media (max-width: 900px) {
+            html, body { overflow: hidden !important; height: 100% !important; }
+            .page-topbar { display: flex !important; }
+            .sidebar { display: none !important; }
+
+            .app-layout {
+                display: block !important;
+                position: fixed !important;
+                top: 0; left: 0; right: 0;
+                bottom: 60px !important;
+                height: auto !important;
+                grid-template-columns: none !important;
+                overflow-y: auto;
+            }
+
+            .mobile-bottom-nav {
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                background: white;
+                border-top: 1px solid var(--border-color);
+                padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+                position: fixed;
+                bottom: 0; left: 0; right: 0;
+                z-index: 100;
+                height: 60px;
+            }
+            .mobile-bottom-nav a {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                text-decoration: none;
+                color: var(--text-muted, #64748b);
+                font-size: 10px;
+                font-weight: 500;
+                padding: 4px 10px;
+                border-radius: 12px;
+                transition: color 0.15s;
+                white-space: nowrap;
+            }
+            .mobile-bottom-nav a.active { color: var(--primary-color, #2563eb); }
+            .mobile-bottom-nav a i { font-size: 20px; line-height: 1; }
+
+            .main-panel, .main-content, .content-area, .sessions-container { overflow-y: auto; }
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav">
+        <a href="dashboard-1.html" class="active">
+            <i class="fa-solid fa-chart-simple"></i>
+            Dashboard
+        </a>
+        <a href="matching.html">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Mentors
+        </a>
+        <a href="session.html">
+            <i class="fa-solid fa-calendar-days"></i>
+            Sessions
+        </a>
+        <a href="messages.html">
+            <i class="fa-regular fa-comment"></i>
+            Messages
+        </a>
+        <a href="profile-1.html">
+            <i class="fa-solid fa-user"></i>
+            Profil
+        </a>
+    </nav>
+    <header class="page-topbar">
+        <a href="index.html" class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="brand-name">IFRI MentorLink</span>
+        </a>
+        <button class="menu-toggle" aria-label="Ouvrir le menu"><i class="fa-solid fa-bars"></i></button>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-group">
+                <div class="sidebar-title">Navigation</div>
+                <a href="index.html" class="menu-item"><i class="fa-solid fa-house"></i> Accueil</a>
+                <a href="dashboard-1.html" class="menu-item active"><i class="fa-solid fa-chart-simple"></i> Tableau de bord</a>
+                <a href="matching.html" class="menu-item"><i class="fa-solid fa-magnifying-glass"></i> Trouver un Mentor</a>
+                <a href="session.html" class="menu-item"><i class="fa-solid fa-calendar-days"></i> Mes Sessions</a>
+                <a href="messages.html" class="menu-item"><i class="fa-regular fa-comment"></i> Messages</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-title">Espace</div>
+                <a href="profile-1.html" class="menu-item"><i class="fa-solid fa-user"></i> Profil</a>
+                <a href="login-1.html" class="menu-item logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="top-navbar">
+                <h1 class="page-title">Tableau de bord</h1>
+                <div class="user-profile-header">
+                    <span style="font-weight: 500; font-size: 14px;">Étudiant(e) IFRI</span>
+                    <img class="user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100" alt="Profil étudiant">
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div>
+                    <div class="welcome-card">
+                        <h1>Bienvenue sur IFRI MentorLink !</h1>
+                        <p>Vous avez une session programmée pour cette semaine. Restez assidu et préparez bien vos questions.</p>
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Sessions Récentes & À Venir</h2>
+                    </div>
+                    
+                    <div class="sessions-list">
+                        <div class="session-card">
+                            <div class="mentor-info">
+                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100" alt="Mentor disponible">
+                                <div class="mentor-details">
+                                    <h4>Mentor disponible</h4>
+                                    <p>Mentor académique</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">Demain à 15:30</p>
+                                <span class="badge warning">En attente</span>
+                            </div>
+                        </div>
+
+                        <div class="session-card">
+                            <div class="mentor-info">
+                                <img src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=100" alt="Photo du mentor">
+                                <div class="mentor-details">
+                                    <h4>Mentor technique</h4>
+                                    <p>Mentor technique</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">29 Mai 2026</p>
+                                <span class="badge success">Confirmée</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ─── CONFIG ───────────────────────────────────────────
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        const token    = localStorage.getItem('access_token');
+
+        // ─── PROTECTION : rediriger si non connecté ───────────
+        if (!token) window.location.href = 'login-1.html';
+
+        // ─── MENU MOBILE ──────────────────────────────────────
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        menuToggle?.addEventListener('click', () => sidebar?.classList.toggle('open'));
+        document.querySelectorAll('.sidebar a').forEach(link => link.addEventListener('click', () => sidebar?.classList.remove('open')));
+
+        // ─── DÉCONNEXION ──────────────────────────────────────
+        document.querySelector('.logout-link')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            const refresh = localStorage.getItem('refresh_token');
+            if (refresh) {
+                fetch(`${API_BASE}/auth/logout/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ refresh })
+                }).catch(() => {});
+            }
+            localStorage.clear();
+            window.location.href = 'login-1.html';
+        });
+
+        // ─── CHARGER LE PROFIL (nom + avatar) ────────────────
+        async function chargerProfil() {
+            try {
+                const res  = await fetch(`${API_BASE}/profile/me/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.status === 401) { localStorage.clear(); window.location.href = 'login-1.html'; return; }
+                const data = await res.json();
+                const nom  = `${data.prenom || ''} ${data.nom || ''}`.trim() || 'Étudiant(e) IFRI';
+                document.querySelector('.user-profile-header span').textContent = nom;
+                if (data.photo_profil) document.querySelector('.user-avatar').src = data.photo_profil;
+                // Carte de bienvenue
+                document.querySelector('.welcome-card h1').textContent = `Ravi de vous revoir, ${data.prenom || ''} !`;
+            } catch (err) { console.error('Erreur profil', err); }
+        }
+
+        // ─── CHARGER LES SESSIONS ────────────────────────────
+        async function chargerSessions() {
+            try {
+                const res  = await fetch(`${API_BASE}/sessions/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const sessions = await res.json();
+                const liste    = document.querySelector('.sessions-list');
+                liste.innerHTML = '';
+
+                if (sessions.length === 0) {
+                    liste.innerHTML = '<p style="color:var(--text-muted);font-size:14px;">Aucune session pour le moment. <a href="matching.html" style="color:var(--primary-color)">Trouvez un mentor</a> !</p>';
+                    return;
+                }
+
+                // Afficher les 3 prochaines sessions
+                sessions.slice(0, 3).forEach(s => {
+                    const mentorNom   = s.mentor ? `${s.mentor.prenom} ${s.mentor.nom}` : 'Mentor';
+                    const mentorPhoto = s.mentor?.photo_profil || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100';
+                    const date        = s.date_heure ? new Date(s.date_heure).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+                    const badgeClass  = s.statut === 'confirmee' ? 'success' : s.statut === 'annulee' ? 'danger' : 'warning';
+                    const badgeLabel  = s.statut_label || s.statut;
+
+                    liste.innerHTML += `
+                        <div class="session-card">
+                            <div class="mentor-info">
+                                <img src="${mentorPhoto}" alt="${mentorNom}" onerror="this.src='https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100'">
+                                <div class="mentor-details">
+                                    <h4>${mentorNom}</h4>
+                                    <p>${s.skill?.nom || s.sujet || 'Session de mentorat'}</p>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <p style="font-size:14px;font-weight:500;margin-bottom:4px;">${date}</p>
+                                <span class="badge ${badgeClass}">${badgeLabel}</span>
+                            </div>
+                        </div>`;
+                });
+            } catch (err) { console.error('Erreur sessions', err); }
+        }
+
+        // ─── CHARGER LES MATCHS RECOMMANDÉS ──────────────────
+        async function chargerMatchs() {
+            try {
+                const res    = await fetch(`${API_BASE}/suggestions/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const matchs = await res.json();
+                // On pourrait afficher une section "Mentors recommandés" ici
+                // Pour l'instant on met à jour le message de bienvenue
+                if (matchs.length > 0) {
+                    document.querySelector('.welcome-card p').textContent =
+                        `${matchs.length} mentor(s) compatible(s) trouvé(s) pour vous. Consultez vos suggestions !`;
+                }
+            } catch (err) { console.error('Erreur matchs', err); }
+        }
+
+        // ─── INIT ─────────────────────────────────────────────
+        chargerProfil();
+        chargerSessions();
+        chargerMatchs();
+    </script>
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil - IFRI MentorLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-light: #eff6ff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+            --danger: #ef4444;
+            --success: #16a34a;
+            --vert: #10b981;
+            --violet: #8b5cf6;
+            --radius: 10px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { height: 100%; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── TOPBAR ── */
+        .page-topbar {
+            width: 100%;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 14px 24px;
+            background: white; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 20;
+        }
+        .brand {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+        }
+        .brand-logo {
+            background: var(--blue); color: white;
+            width: 34px; height: 34px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+        }
+        .brand-name {
+            font-family: 'Fraunces', serif;
+            font-weight: 700; font-size: 17px; color: var(--blue);
+        }
+        .menu-toggle {
+            display: none; border: none; background: transparent;
+            color: var(--blue); font-size: 22px; cursor: pointer;
+        }
+
+        /* ── LAYOUT ── */
+        .app-layout {
+            display: grid;
+            grid-template-columns: 256px 1fr;
+            flex: 1;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: white; border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 24px 14px;
+            justify-content: space-between;
+            position: sticky; top: 57px;
+            height: calc(100vh - 57px);
+            align-self: start;
+            overflow-y: auto;
+        }
+        .sidebar-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 28px; }
+        .sidebar-title {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+            text-transform: uppercase; color: var(--muted);
+            padding: 0 10px; margin-bottom: 6px;
+        }
+        .menu-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 10px 12px; color: var(--muted);
+            text-decoration: none; font-size: 14px; font-weight: 500;
+            border-radius: var(--radius); transition: all 0.18s;
+        }
+        .menu-item:hover { background: var(--bg); color: var(--ink); }
+        .menu-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+        .menu-item.danger { color: var(--danger); }
+        .menu-item.danger:hover { background: #fef2f2; }
+        .menu-item i { width: 16px; text-align: center; }
+
+        /* ── MAIN ── */
+        .main-panel { display: flex; flex-direction: column; min-height: 0; }
+        .content-area { padding: 36px 40px; max-width: 860px; }
+
+        /* ── ALERTES ── */
+        .alert {
+            border-radius: 8px; padding: 11px 14px; font-size: 14px;
+            margin-bottom: 20px; display: none; align-items: center; gap: 8px;
+        }
+        .alert.error   { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+        .alert.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: var(--success); }
+        .alert.visible { display: flex; }
+
+        /* ── SKELETON ── */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 6px;
+        }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+
+        /* ── CARTE PROFIL ── */
+        .profile-card {
+            background: white; border: 1px solid var(--border);
+            border-radius: 14px; padding: 28px 32px;
+            display: flex; gap: 28px; align-items: center;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 12px rgba(15,23,42,0.05);
+        }
+        .profile-avatar {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: var(--blue-light);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: var(--blue); flex-shrink: 0;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--blue-light);
+        }
+        .profile-info { flex: 1; }
+        .profile-name {
+            font-family: 'Fraunces', serif;
+            font-size: 1.5rem; font-weight: 900; color: var(--ink);
+            margin-bottom: 4px;
+        }
+        .profile-name.loading { width: 200px; height: 28px; display: block; }
+        .profile-meta { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+        .profile-meta.loading { width: 240px; height: 18px; display: block; margin-bottom: 12px; }
+        .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600;
+        }
+        .badge.blue   { background: var(--blue-light); color: var(--blue); }
+        .badge.green  { background: #dcfce7; color: #15803d; }
+        .badge.violet { background: #ede9fe; color: #6d28d9; }
+
+        /* ── SECTION TITRE ── */
+        .section-title {
+            font-size: 12px; font-weight: 700; letter-spacing: 0.07em;
+            text-transform: uppercase; color: var(--blue);
+            border-bottom: 2px solid var(--blue-light);
+            padding-bottom: 8px; margin-bottom: 20px; margin-top: 4px;
+        }
+
+        /* ── FORMULAIRE ── */
+        .form-card {
+            background: white; border: 1px solid var(--border);
+            border-radius: 14px; padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(15,23,42,0.04);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 14px; font-weight: 600; color: var(--ink); }
+        label .opt { font-weight: 400; color: var(--muted); font-size: 12px; }
+
+        .input-wrap { position: relative; }
+        .input-wrap .icon-left {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 13px; pointer-events: none;
+        }
+        .input-wrap input,
+        .input-wrap select,
+        .input-wrap textarea {
+            width: 100%; padding: 11px 13px 11px 38px;
+            border: 1.5px solid var(--border); border-radius: var(--radius);
+            font-size: 14px; font-family: 'DM Sans', sans-serif;
+            outline: none; background: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none; -webkit-appearance: none;
+        }
+        .input-wrap textarea { padding: 11px 13px 11px 38px; resize: vertical; min-height: 90px; }
+        .input-wrap input:focus,
+        .input-wrap select:focus,
+        .input-wrap textarea:focus {
+            border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+        .input-wrap .icon-chevron {
+            position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 11px; pointer-events: none;
+        }
+
+        /* ── TAGS ── */
+        .tags-wrapper { display: flex; flex-direction: column; gap: 10px; }
+        .tags-input-row { display: flex; gap: 8px; }
+        .tags-input-row input {
+            flex: 1; padding: 8px 13px;
+            border: 1.5px solid var(--border); border-radius: 20px;
+            font-size: 13px; font-family: 'DM Sans', sans-serif;
+            outline: none; transition: border-color 0.2s;
+            appearance: none;
+        }
+        .tags-input-row input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+        .btn-add-tag {
+            padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+            cursor: pointer; border: none; transition: opacity 0.2s, transform 0.15s;
+            white-space: nowrap; font-family: 'DM Sans', sans-serif;
+        }
+        .btn-add-tag:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-add-tag.vert   { background: #dcfce7; color: #15803d; }
+        .btn-add-tag.violet { background: #ede9fe; color: #6d28d9; }
+        .tags-container { display: flex; flex-wrap: wrap; gap: 8px; min-height: 28px; }
+        .tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: 500;
+            animation: tagIn 0.2s ease;
+        }
+        @keyframes tagIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+        .tag.vert   { background: #dcfce7; color: #15803d; }
+        .tag.violet { background: #ede9fe; color: #6d28d9; }
+        .tag-remove { cursor: pointer; font-size: 11px; opacity: 0.6; transition: opacity 0.2s; }
+        .tag-remove:hover { opacity: 1; }
+        .tags-hint { font-size: 12px; color: var(--muted); }
+
+        /* ── BOUTONS ACTIONS ── */
+        .actions-row {
+            display: flex; justify-content: flex-end; gap: 12px;
+            padding-top: 20px; border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+        .btn-cancel {
+            padding: 11px 20px;
+            border: 1.5px solid var(--border); border-radius: var(--radius);
+            background: white; color: var(--ink);
+            font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+            cursor: pointer; transition: background 0.2s, border-color 0.2s;
+        }
+        .btn-cancel:hover { background: var(--bg); border-color: #cbd5e1; }
+        .btn-save {
+            padding: 11px 24px;
+            background: var(--blue); color: white;
+            border: none; border-radius: var(--radius);
+            font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.22);
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+        }
+        .btn-save:hover:not(:disabled) { background: var(--blue-dark); transform: translateY(-1px); }
+        .btn-save:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        /* ── SPINNER ── */
+        .spinner {
+            width: 15px; height: 15px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white; border-radius: 50%;
+            animation: spin 0.7s linear infinite; flex-shrink: 0;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── MOBILE BOTTOM NAV ── */
+        .mobile-bottom-nav { display: none; }
+
+        @media (max-width: 900px) {
+            html, body { overflow: hidden !important; height: 100% !important; }
+            .menu-toggle { display: block !important; }
+            .sidebar { display: none !important; }
+            .sidebar.open {
+                display: flex !important;
+                position: fixed; top: 57px; left: 0; bottom: 60px;
+                z-index: 50; width: 240px;
+                box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+            }
+            .app-layout {
+                display: block !important;
+                position: fixed !important;
+                top: 57px; left: 0; right: 0; bottom: 60px;
+                overflow-y: auto;
+            }
+            .content-area { padding: 20px 16px; }
+            .profile-card { flex-direction: column; align-items: center; text-align: center; padding: 20px; gap: 16px; }
+            .form-card { padding: 20px 18px; }
+            .mobile-bottom-nav {
+                display: flex; align-items: center; justify-content: space-around;
+                background: white; border-top: 1px solid var(--border);
+                padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+                position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; height: 60px;
+            }
+            .mobile-bottom-nav a {
+                display: flex; flex-direction: column; align-items: center; gap: 3px;
+                text-decoration: none; color: var(--muted);
+                font-size: 10px; font-weight: 500; padding: 4px 10px; border-radius: 10px;
+                transition: color 0.15s; white-space: nowrap;
+            }
+            .mobile-bottom-nav a.active { color: var(--blue); }
+            .mobile-bottom-nav a i { font-size: 20px; line-height: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav">
+        <a href="dashboard-1.html"><i class="fa-solid fa-chart-simple"></i>Dashboard</a>
+        <a href="matching.html"><i class="fa-solid fa-magnifying-glass"></i>Mentors</a>
+        <a href="session.html"><i class="fa-solid fa-calendar-days"></i>Sessions</a>
+        <a href="messages.html"><i class="fa-regular fa-comment"></i>Messages</a>
+        <a href="profile-1.html" class="active"><i class="fa-solid fa-user"></i>Profil</a>
+    </nav>
+
+    <!-- TOPBAR -->
+    <header class="page-topbar">
+        <a href="index.html" class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="brand-name">IFRI MentorLink</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div>
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Navigation</div>
+                    <a href="index.html"      class="menu-item"><i class="fa-solid fa-house"></i> Accueil</a>
+                    <a href="dashboard-1.html" class="menu-item"><i class="fa-solid fa-chart-simple"></i> Tableau de bord</a>
+                    <a href="matching.html"   class="menu-item"><i class="fa-solid fa-magnifying-glass"></i> Trouver un Mentor</a>
+                    <a href="session.html"    class="menu-item"><i class="fa-solid fa-calendar-days"></i> Mes Sessions</a>
+                    <a href="messages.html"   class="menu-item"><i class="fa-regular fa-comment"></i> Messages</a>
+                </div>
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Espace</div>
+                    <a href="profile-1.html"  class="menu-item active"><i class="fa-solid fa-user"></i> Profil</a>
+                </div>
+            </div>
+            <div class="sidebar-group">
+                <button onclick="logout()" class="menu-item danger" style="border:none;cursor:pointer;width:100%;text-align:left;background:transparent;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-panel">
+            <div class="content-area">
+
+                <!-- Alerte globale -->
+                <div class="alert error" id="alert-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="alert-error-text"></span>
+                </div>
+                <div class="alert success" id="alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Profil enregistré avec succès !</span>
+                </div>
+
+                <!-- CARTE PROFIL -->
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <span class="profile-name skeleton loading" id="profile-name-skeleton">&nbsp;</span>
+                        <h1 class="profile-name" id="profile-name" style="display:none"></h1>
+                        <span class="profile-meta skeleton loading" id="profile-meta-skeleton">&nbsp;</span>
+                        <p class="profile-meta" id="profile-meta" style="display:none"></p>
+                        <div class="profile-badges" id="profile-badges" style="margin-top:10px;"></div>
+                    </div>
+                </div>
+
+                <!-- FORMULAIRE -->
+                <form id="profile-form" novalidate>
+                    <!-- Section 1 : Académique -->
+                    <div class="form-card">
+                        <div class="section-title"><i class="fa-solid fa-building-columns" style="margin-right:6px"></i>Informations académiques</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="filiere">Filière</label>
+                                <div class="input-wrap">
+                                    <i class="fa-solid fa-laptop-code icon-left"></i>
+                                    <select id="filiere">
+                                        <option value="">Sélectionnez votre filière</option>
+                                        <option value="GL">Génie Logiciel (GL)</option>
+                                        <option value="IA">Intelligence Artificielle (IA)</option>
+                                        <option value="IM">Internet &amp; Multimédia (IM)</option>
+                                        <option value="SI">Sécurité Informatique (SI)</option>
+                                        <option value="SE_IOT">Systèmes Embarqués &amp; IoT</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="niveau">Niveau d'études</label>
+                                <div class="input-wrap">
+                                    <i class="fa-solid fa-graduation-cap icon-left"></i>
+                                    <select id="niveau">
+                                        <option value="">Sélectionnez votre niveau</option>
+                                        <option value="L1">Licence 1</option>
+                                        <option value="L2">Licence 2</option>
+                                        <option value="L3">Licence 3</option>
+                                        <option value="M1">Master 1</option>
+                                        <option value="M2">Master 2</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2 : Compétences (tags interactifs) -->
+                    <div class="form-card">
+                        <div class="section-title"><i class="fa-solid fa-star" style="margin-right:6px"></i>Compétences &amp; Mentorat</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label style="color:#15803d;"><i class="fa-solid fa-circle-check" style="margin-right:5px"></i>Points forts <span class="opt">(matières maîtrisées)</span></label>
+                                <div class="tags-wrapper">
+                                    <div class="tags-input-row">
+                                        <input type="text" id="input-fort" placeholder="Ex : Python, SQL…" />
+                                        <button type="button" class="btn-add-tag vert" onclick="addTag('fort')">+ Ajouter</button>
+                                    </div>
+                                    <div class="tags-container" id="tags-forts"></div>
+                                    <span class="tags-hint">Appuie sur Entrée pour ajouter</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label style="color:#6d28d9;"><i class="fa-solid fa-circle-arrow-up" style="margin-right:5px"></i>À améliorer <span class="opt">(besoin d'aide)</span></label>
+                                <div class="tags-wrapper">
+                                    <div class="tags-input-row">
+                                        <input type="text" id="input-faible" placeholder="Ex : Architecture…" />
+                                        <button type="button" class="btn-add-tag violet" onclick="addTag('faible')">+ Ajouter</button>
+                                    </div>
+                                    <div class="tags-container" id="tags-faibles"></div>
+                                    <span class="tags-hint">Appuie sur Entrée pour ajouter</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3 : Disponibilités + Bio -->
+                    <div class="form-card">
+                        <div class="section-title"><i class="fa-solid fa-calendar-check" style="margin-right:6px"></i>Disponibilités &amp; Présentation</div>
+                        <div class="form-grid">
+                            <div class="form-group full">
+                                <label for="disponibilites">Créneaux habituels</label>
+                                <div class="input-wrap">
+                                    <i class="fa-solid fa-clock icon-left"></i>
+                                    <input type="text" id="disponibilites" placeholder="Ex : Lundi-Vendredi après 17h, Samedi matin" />
+                                </div>
+                            </div>
+                            <div class="form-group full">
+                                <label for="bio">À propos de vous</label>
+                                <div class="input-wrap">
+                                    <i class="fa-solid fa-pen icon-left" style="top:18px;transform:none;"></i>
+                                    <textarea id="bio" placeholder="Présentez-vous en quelques mots, vos objectifs de mentorat…"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="actions-row">
+                            <button type="button" class="btn-cancel" onclick="window.location.href='dashboard-1.html'">
+                                Annuler
+                            </button>
+                            <button type="submit" class="btn-save" id="btn-save">
+                                <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ─── CONFIG ───────────────────────────────────────────
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        const token    = localStorage.getItem('access_token');
+
+        // ─── AUTH GUARD ───────────────────────────────────────
+        if (!token) window.location.href = 'login-1.html';
+
+        // ─── SIDEBAR MOBILE ───────────────────────────────────
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+        document.querySelectorAll('.sidebar a, .sidebar button').forEach(el =>
+            el.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'))
+        );
+
+        // ─── ALERTES ──────────────────────────────────────────
+        function showError(msg) {
+            const box = document.getElementById('alert-error');
+            document.getElementById('alert-error-text').textContent = msg;
+            box.classList.add('visible');
+            document.getElementById('alert-success').classList.remove('visible');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function showSuccess() {
+            document.getElementById('alert-success').classList.add('visible');
+            document.getElementById('alert-error').classList.remove('visible');
+            setTimeout(() => document.getElementById('alert-success').classList.remove('visible'), 3000);
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('btn-save');
+            if (isLoading) {
+                btn.disabled = true;
+                btn.innerHTML = '<div class="spinner"></div> Enregistrement…';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Enregistrer';
+            }
+        }
+
+        // ─── TAGS ─────────────────────────────────────────────
+        const tagsForts   = [];
+        const tagsFaibles = [];
+
+        function addTag(type) {
+            const inputId = type === 'fort' ? 'input-fort' : 'input-faible';
+            const input   = document.getElementById(inputId);
+            const value   = input.value.trim();
+            if (!value) return;
+            const list = type === 'fort' ? tagsForts : tagsFaibles;
+            if (list.includes(value)) { input.value = ''; return; }
+            list.push(value);
+            renderTags(type);
+            input.value = '';
+            input.focus();
+        }
+
+        function removeTag(type, index) {
+            const list = type === 'fort' ? tagsForts : tagsFaibles;
+            list.splice(index, 1);
+            renderTags(type);
+        }
+
+        function renderTags(type) {
+            const list        = type === 'fort' ? tagsForts : tagsFaibles;
+            const colorClass  = type === 'fort' ? 'vert' : 'violet';
+            const containerId = type === 'fort' ? 'tags-forts' : 'tags-faibles';
+            document.getElementById(containerId).innerHTML = list.map((t, i) => `
+                <span class="tag ${colorClass}">
+                    ${t}
+                    <span class="tag-remove" onclick="removeTag('${type}', ${i})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </span>
+                </span>
+            `).join('');
+        }
+
+        function setTagsFromApi(strengths, weaknesses) {
+            tagsForts.length = 0;
+            tagsFaibles.length = 0;
+            strengths.forEach(m => tagsForts.push(m));
+            weaknesses.forEach(m => tagsFaibles.push(m));
+            renderTags('fort');
+            renderTags('faible');
+        }
+
+        document.getElementById('input-fort').addEventListener('keydown',   e => { if (e.key === 'Enter') { e.preventDefault(); addTag('fort');   } });
+        document.getElementById('input-faible').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTag('faible'); } });
+
+        function buildCompetences() {
+            const c = [];
+            tagsForts.forEach(m   => c.push({ matiere: m, type: 'maitrise' }));
+            tagsFaibles.forEach(m => c.push({ matiere: m, type: 'lacune' }));
+            return c;
+        }
+
+        // ─── CHARGEMENT PROFIL ────────────────────────────────
+        async function loadProfile() {
+            try {
+                const res = await fetch(`${API_BASE}/profile/me/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) {
+                    localStorage.clear();
+                    window.location.href = 'login-1.html';
+                    return;
+                }
+
+                const data = await res.json();
+
+                // Carte profil : nom + email
+                const fullName = `${data.prenom || ''} ${data.nom || ''}`.trim() || 'Mon Profil';
+                document.getElementById('profile-name-skeleton').style.display = 'none';
+                document.getElementById('profile-meta-skeleton').style.display = 'none';
+
+                const nameEl = document.getElementById('profile-name');
+                nameEl.textContent = fullName;
+                nameEl.style.display = 'block';
+
+                const metaEl = document.getElementById('profile-meta');
+                metaEl.textContent = data.email || '';
+                metaEl.style.display = 'block';
+
+                // Badges filière + niveau
+                const badges = document.getElementById('profile-badges');
+                if (data.filiere) {
+                    badges.innerHTML += `<span class="badge blue"><i class="fa-solid fa-laptop-code"></i> ${data.filiere}</span>`;
+                }
+                if (data.niveau) {
+                    badges.innerHTML += `<span class="badge green"><i class="fa-solid fa-graduation-cap"></i> ${data.niveau}</span>`;
+                }
+
+                // Champs du formulaire
+                document.getElementById('filiere').value        = data.filiere        || '';
+                document.getElementById('niveau').value         = data.niveau          || '';
+                document.getElementById('bio').value            = data.bio             || '';
+                document.getElementById('disponibilites').value = data.disponibilites  || '';
+
+                // Tags compétences
+                const strengths  = (data.competences || []).filter(c => c.type === 'maitrise').map(c => c.skill_nom);
+                const weaknesses = (data.competences || []).filter(c => c.type === 'lacune').map(c => c.skill_nom);
+                setTagsFromApi(strengths, weaknesses);
+
+                // Mémorise les IDs pour suppression
+                window._currentCompetenceIds = (data.competences || []).map(c => c.id);
+
+            } catch (err) {
+                showError('Erreur lors du chargement du profil. Vérifiez que le serveur est démarré.');
+            }
+        }
+
+        // ─── MISE À JOUR COMPÉTENCES ──────────────────────────
+        async function updateCompetences(newCompetences) {
+            const ids = window._currentCompetenceIds || [];
+            for (const id of ids) {
+                await fetch(`${API_BASE}/profile/me/competences/${id}/`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                }).catch(() => {});
+            }
+            const createdIds = [];
+            for (const comp of newCompetences) {
+                const res = await fetch(`${API_BASE}/profile/me/competences/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(comp)
+                });
+                if (res.ok) {
+                    const d = await res.json();
+                    createdIds.push(d.id);
+                }
+            }
+            window._currentCompetenceIds = createdIds;
+        }
+
+        // ─── SOUMISSION ───────────────────────────────────────
+        document.getElementById('profile-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            setLoading(true);
+
+            const profileData = {
+                filiere:        document.getElementById('filiere').value,
+                niveau:         document.getElementById('niveau').value,
+                bio:            document.getElementById('bio').value,
+                
+            };
+
+            try {
+                const profileRes = await fetch(`${API_BASE}/profile/me/`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                if (!profileRes.ok) {
+                    const err = await profileRes.json();
+                    showError(err.detail || 'Erreur lors de la mise à jour du profil.');
+                    setLoading(false);
+                    return;
+                }
+
+                await updateCompetences(buildCompetences());
+                showSuccess();
+
+                // Met à jour les badges filière/niveau
+                const badges = document.getElementById('profile-badges');
+                badges.innerHTML = '';
+                if (profileData.filiere) badges.innerHTML += `<span class="badge blue"><i class="fa-solid fa-laptop-code"></i> ${profileData.filiere}</span>`;
+                if (profileData.niveau)  badges.innerHTML += `<span class="badge green"><i class="fa-solid fa-graduation-cap"></i> ${profileData.niveau}</span>`;
+
+            } catch (err) {
+                showError('Impossible de contacter le serveur. Vérifiez que Django est démarré.');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // ─── DÉCONNEXION ──────────────────────────────────────
+        function logout() {
+            const refresh = localStorage.getItem('refresh_token');
+            if (refresh) {
+                fetch(`${API_BASE}/auth/logout/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ refresh })
+                }).catch(() => {});
+            }
+            localStorage.clear();
+            window.location.href = 'login-1.html';
+        }
+
+        // ─── INIT ─────────────────────────────────────────────
+        loadProfile();
+    </script>
+</body>
+</html>

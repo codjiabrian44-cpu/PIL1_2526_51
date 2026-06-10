@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFRI MentorLink - Plateforme de Mentorat Académique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary-color: #8b5cf6;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --radius-md: 10px;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-light: #eff6ff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'DM Sans', sans-serif; 
+        }
+
+        body { 
+            background-color: #ffffff; 
+            color: var(--text-main); 
+            overflow-x: hidden;
+        }
+
+        /* ============= NAVBAR ============= */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--primary-color);
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .brand-logo {
+            background-color: var(--primary-color);
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-login {
+            padding: 10px 20px;
+            border: 1px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* ============= HERO SECTION ============= */
+        .hero {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            padding: 80px 24px;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 16px;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 14px 40px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            cursor: pointer;
+            border: none;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+            background: var(--primary-hover);
+        }
+
+        .hero-image {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .hero-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* ============= FEATURES SECTION ============= */
+        .features-section {
+            padding: 80px 24px;
+            background: white;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Fraunces', serif;
+            font-size: 36px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--text-main);
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 60px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 32px 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: #eff6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--primary-color);
+            margin: 0 auto 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ============= HOW IT WORKS ============= */
+        .how-it-works {
+            padding: 80px 24px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            text-align: center;
+        }
+
+        .how-it-works-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .step {
+            position: relative;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+
+        .step h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ============= TESTIMONIALS SECTION ============= */
+        .testimonials {
+            padding: 80px 24px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        }
+
+        .testimonials-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-top: 60px;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .testimonial-stars {
+            color: #fbbf24;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .testimonial-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .testimonial-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .testimonial-name {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .testimonial-role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--blue);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ============= FINAL CTA ============= */
+        .final-cta {
+            padding: 80px 24px;
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+        }
+
+        .final-cta h2 {
+            font-family: 'Fraunces', serif;
+            font-size: 36px;
+            margin-bottom: 16px;
+            font-weight: 900;
+        }
+
+        .final-cta p {
+            font-size: 16px;
+            margin-bottom: 40px;
+            opacity: 0.95;
+        }
+
+        .btn-primary-light {
+            display: inline-block;
+            background: white;
+            color: var(--primary-color);
+            padding: 14px 40px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary-light:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* ============= FOOTER ============= */
+        .footer {
+            background: var(--text-main);
+            color: white;
+            padding: 40px 24px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.7;
+        }
+
+        /* ============= RESPONSIVE ============= */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .features-grid {
+                gap: 24px;
+            }
+
+            .steps-grid {
+                gap: 24px;
+            }
+
+            .final-cta h2 {
+                font-size: 28px;
+            }
+
+            .nav-actions {
+                gap: 12px;
+            }
+
+            .btn-login {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 12px 16px;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .brand-logo {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+
+            .hero {
+                padding: 40px 16px;
+                min-height: auto;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+            }
+
+            .cta-button {
+                padding: 12px 32px;
+                font-size: 14px;
+            }
+
+            .features-section,
+            .how-it-works,
+            .testimonials,
+            .final-cta {
+                padding: 40px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <a href="index.html" class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            IFRI MentorLink
+        </a>
+        <div class="nav-actions">
+            <a href="login-1.html" class="btn-login">Se connecter</a>
+            <a href="register-1.html" class="btn-login" style="background: var(--blue); color: white; border-color: var(--blue);">S'inscrire</a>
+        </div>
+    </nav>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Trouvez votre mentor idéal à l'IFRI</h1>
+            <p class="hero-subtitle">
+                Connectez-vous avec les meilleurs mentors pour progresser, vaincre vos lacunes et réussir votre soutenance. 
+                Tous les étudiants IFRI en un seul endroit.
+            </p>
+            <a href="register-1.html" class="cta-button">
+                Commencer maintenant <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>
+            </a>
+            <div style="margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+                <a href="matching.html" class="btn-login">Trouver un mentor</a>
+                <a href="messages.html" class="btn-login">Messagerie</a>
+                <a href="session.html" class="btn-login">Mes sessions</a>
+                <a href="dashboard-1.html" class="btn-login">Tableau de bord</a>
+            </div>
+            
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=900&h=600&fit=crop" alt="Étudiants collaborant">
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FEATURES SECTION ===== -->
+    <section class="features-section">
+        <h2 class="section-title">Pourquoi choisir IFRI MentorLink ?</h2>
+        <p class="section-subtitle">Une plateforme complète pour votre réussite académique</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+                <h3>Matching Intelligent</h3>
+                <p>Un algorithme intelligent vous propose les meilleurs mentors selon vos compétences, lacunes et disponibilités.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-comments"></i></div>
+                <h3>Messagerie Intégrée</h3>
+                <p>Communiquez directement avec votre mentor et organisez vos sessions en ligne ou présentiel.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Suivi de Progression</h3>
+                <p>Suivez vos progrès et mesurez votre évolution académique avec votre mentor.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-shield-check"></i></div>
+                <h3>Communauté Fiable</h3>
+                <p>Accédez uniquement à des mentors vérifiés et recommandés par la communauté IFRI.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <h3>Disponibilités Flexibles</h3>
+                <p>Trouvez des mentors disponibles selon votre emploi du temps : en ligne, présentiel ou hybride.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-star"></i></div>
+                <h3>Avis & Recommandations</h3>
+                <p>Consultez les avis et recommandations pour choisir le meilleur mentor pour vous.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="how-it-works">
+        <div class="how-it-works-content">
+            <h2 class="section-title">Comment ça marche ?</h2>
+            <p class="section-subtitle">3 étapes simples pour trouver votre mentor</p>
+
+            <div class="steps-grid">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Créez votre profil</h3>
+                    <p>Inscrivez-vous et complétez votre profil avec vos compétences, lacunes et disponibilités.</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Recevez des suggestions</h3>
+                    <p>Notre algorithme intelligent analyse vos besoins et propose les meilleurs mentors.</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Commencez à apprendre</h3>
+                    <p>Connectez-vous avec votre mentor et progressez rapidement vers votre objectif.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== TESTIMONIALS SECTION (DYNAMIQUE) ===== -->
+    <section class="testimonials">
+        <div class="testimonials-content">
+            <h2 class="section-title">Ce que disent nos utilisateurs</h2>
+            <p class="section-subtitle">Des avis authentiques de la communauté IFRI</p>
+
+            <!-- Conteneur dynamique pour les avis -->
+            <div class="testimonials-grid" id="testimonialsContainer">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px; color: var(--text-muted);">Chargement des avis...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FINAL CTA ===== -->
+    <section class="final-cta">
+        <h2>Prêt à trouver votre mentor ?</h2>
+        <p>Rejoignez des centaines d'étudiants IFRI qui progressent grâce au mentorat</p>
+        <a href="register-1.html" class="btn-primary-light">
+            Commencer maintenant <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>
+        </a>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="#mentions">Mentions légales</a>
+            <a href="#confidentialite">Politique de confidentialité</a>
+            <a href="#cgu">Conditions d'utilisation</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <p>&copy; 2026 IFRI MentorLink. Tous droits réservés. | Institut de Formation et de Recherche en Informatique</p>
+    </footer>
+
+    <script>
+        // ===== FONCTION POUR CHARGER LES AVIS DEPUIS L'API =====
+        async function loadTestimonials() {
+            const container = document.getElementById('testimonialsContainer');
+            
+            try {
+                // Appel API au backend (remplacer par votre URL d'API)
+                const response = await fetch('/api/reviews/recent?limit=3');
+                
+                if (!response.ok) {
+                    // Si l'API n'existe pas, utiliser les données de test
+                    loadDefaultTestimonials();
+                    return;
+                }
+                
+                const reviews = await response.json();
+                
+                if (reviews.length === 0) {
+                    loadDefaultTestimonials();
+                    return;
+                }
+                
+                // Afficher les avis récupérés
+                displayTestimonials(reviews);
+                
+            } catch (error) {
+                console.log('API non disponible, utilisation des données par défaut');
+                loadDefaultTestimonials();
+            }
+        }
+
+        // ===== FONCTION POUR AFFICHER LES AVIS =====
+        function displayTestimonials(reviews) {
+            const container = document.getElementById('testimonialsContainer');
+            container.innerHTML = '';
+            
+            reviews.forEach(review => {
+                const stars = generateStars(review.rating || review.average_rating);
+                const card = document.createElement('div');
+                card.className = 'testimonial-card';
+                card.innerHTML = `
+                    <div class="testimonial-stars">${stars}</div>
+                    <p class="testimonial-text">"${review.comment}"</p>
+                    <div class="testimonial-author">
+                        <img class="testimonial-avatar" src="${review.mentor_photo || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100'}" alt="${review.mentor_name}">
+                        <div>
+                            <div class="testimonial-name">${review.mentor_name}</div>
+                            <div class="testimonial-role">${review.mentor_role || 'Mentor'}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ===== DONNÉES DE TEST PAR DÉFAUT =====
+        function loadDefaultTestimonials() {
+            const defaultReviews = [
+                {
+                    mentor_name: 'Dr. Christian KOUDORO',
+                    mentor_role: 'Enseignant-Chercheur • IFRI',
+                    mentor_photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100',
+                    rating: 5,
+                    comment: 'Excellent mentor ! Dr. Christian m\'a vraiment aidé à comprendre les concepts de Systèmes Embarqués. Très patient et explique bien.'
+                },
+                {
+                    mentor_name: 'Marc ALIDOU',
+                    mentor_role: 'Alumni • Développeur Fullstack',
+                    mentor_photo: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=100',
+                    rating: 5,
+                    comment: 'Marc est un super mentor ! Il a d\'excellentes connaissances en Fullstack et m\'a guidé dans mon projet. Vraiment recommandé !'
+                },
+                {
+                    mentor_name: 'Elena Gbaguidi',
+                    mentor_role: 'Alumni • Data Engineer',
+                    mentor_photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=100',
+                    rating: 5,
+                    comment: 'Elena est incroyable ! Elle explique les concepts complexes de manière très claire. J\'ai beaucoup appris en peu de temps.'
+                }
+            ];
+            
+            displayTestimonials(defaultReviews);
+        }
+
+        // ===== FONCTION POUR GÉNÉRER LES ÉTOILES =====
+        function generateStars(rating) {
+            let stars = '';
+            const roundedRating = Math.round(rating);
+            
+            for (let i = 0; i < 5; i++) {
+                if (i < roundedRating) {
+                    stars += '<i class="fa-solid fa-star"></i>';
+                } else {
+                    stars += '<i class="fa-regular fa-star"></i>';
+                }
+            }
+            
+            return stars;
+        }
+
+        // ===== CHARGER LES AVIS AU CHARGEMENT DE LA PAGE =====
+        document.addEventListener('DOMContentLoaded', loadTestimonials);
+    </script>
+
+</body>
+</html>
