@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Sessions - IFRI MentorLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blue: #2563eb; --blue-dark: #1d4ed8; --blue-light: #eff6ff;
+            --ink: #0f172a; --muted: #64748b; --border: #e2e8f0;
+            --bg: #f8fafc; --danger: #ef4444; --success: #16a34a;
+            --warning: #d97706; --warning-bg: #fffbeb;
+            --radius: 10px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; font-family: 'DM Sans', sans-serif; }
+        body { background: var(--bg); color: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
+
+        /* ── TOPBAR ── */
+        .page-topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .brand-logo { background: var(--blue); color: white; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .brand-name { font-family: 'Fraunces', serif; font-weight: 700; font-size: 17px; color: var(--blue); }
+        .menu-toggle { display: none; border: none; background: transparent; color: var(--blue); font-size: 22px; cursor: pointer; }
+
+        /* ── LAYOUT ── */
+        .app-layout { display: grid; grid-template-columns: 256px 1fr; flex: 1; height: calc(100vh - 57px); min-height: 0; }
+
+        /* ── SIDEBAR ── */
+        .sidebar { background: white; border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px 14px; justify-content: space-between; overflow-y: auto; }
+        .sidebar-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 28px; }
+        .sidebar-title { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 0 10px; margin-bottom: 6px; }
+        .menu-item { display: flex; align-items: center; gap: 11px; padding: 10px 12px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: var(--radius); transition: all 0.18s; }
+        .menu-item:hover { background: var(--bg); color: var(--ink); }
+        .menu-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+        .menu-item.danger { color: var(--danger); border: none; cursor: pointer; width: 100%; text-align: left; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; }
+        .menu-item.danger:hover { background: #fef2f2; }
+        .menu-item i { width: 16px; text-align: center; }
+
+        /* ── MAIN ── */
+        .main-panel { display: flex; flex-direction: column; overflow-y: auto; height: 100%; }
+        .top-navbar { background: white; border-bottom: 1px solid var(--border); height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; flex-shrink: 0; }
+        .top-navbar h1 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 900; }
+
+        /* ── CONTENU ── */
+        .sessions-container { padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+
+        /* ── TABS ── */
+        .tabs-container { display: flex; border-bottom: 1px solid var(--border); gap: 24px; }
+        .tab-btn { background: none; border: none; padding: 12px 4px; font-size: 15px; font-weight: 500; color: var(--muted); cursor: pointer; position: relative; transition: color 0.2s; font-family: 'DM Sans', sans-serif; }
+        .tab-btn:hover { color: var(--ink); }
+        .tab-btn.active { color: var(--blue); font-weight: 600; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: var(--blue); border-radius: 2px; }
+
+        /* ── CARDS ── */
+        .sessions-list { display: flex; flex-direction: column; gap: 16px; }
+        .session-item-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; transition: box-shadow 0.2s; }
+        .session-item-card:hover { box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+
+        .mentor-info-block { display: flex; align-items: center; gap: 14px; }
+        .mentor-avatar-sm { width: 48px; height: 48px; border-radius: 50%; background: var(--blue-light); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+        .mentor-name { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+        .mentor-title { font-size: 12px; color: var(--muted); }
+
+        .session-details-block { display: flex; flex-direction: column; gap: 4px; }
+        .session-subject { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .session-meta-data { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .session-meta-data span { display: flex; align-items: center; gap: 5px; }
+
+        .session-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+        /* ── BADGES STATUT ── */
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .status-badge.upcoming  { background: var(--blue-light); color: var(--blue); }
+        .status-badge.pending   { background: var(--warning-bg); color: var(--warning); }
+        .status-badge.completed { background: #f0fdf4; color: var(--success); }
+        .status-badge.cancelled { background: #fef2f2; color: var(--danger); }
+
+        /* ── BOUTONS ── */
+        .btn-action-outline { background: transparent; border: 1.5px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: var(--radius); font-weight: 500; font-size: 13px; cursor: pointer; text-decoration: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+        .btn-action-outline:hover { background: var(--bg); color: var(--ink); border-color: #cbd5e1; }
+        .btn-action-outline.danger { color: var(--danger); border-color: #fecaca; }
+        .btn-action-outline.danger:hover { background: #fef2f2; }
+        .btn-action-primary { background: var(--blue); border: none; color: white; padding: 8px 14px; border-radius: var(--radius); font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: background 0.2s; font-family: 'DM Sans', sans-serif; }
+        .btn-action-primary:hover { background: var(--blue-dark); }
+
+        /* ── EMPTY / SKELETON ── */
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty-state i { font-size: 40px; opacity: 0.3; display: block; margin-bottom: 14px; }
+        .empty-state p { font-size: 15px; }
+        .skeleton { background: linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:6px; }
+        @keyframes shimmer { to { background-position:-200% 0; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── MOBILE BOTTOM NAV ── */
+        .mobile-bottom-nav { display: none; }
+        @media (max-width: 900px) {
+            html, body { overflow: hidden !important; height: 100% !important; }
+            .menu-toggle { display: block !important; }
+            .sidebar { display: none !important; }
+            .sidebar.open { display: flex !important; position: fixed; top: 57px; left: 0; bottom: 60px; z-index: 50; width: 240px; box-shadow: 4px 0 20px rgba(0,0,0,0.1); }
+            .app-layout { display: block !important; position: fixed !important; top: 57px; left: 0; right: 0; bottom: 60px; height: auto !important; overflow-y: auto; }
+            .sessions-container { padding: 16px; }
+            .session-item-card { grid-template-columns: 1fr; gap: 14px; }
+            .session-actions { justify-content: flex-start; }
+            .mobile-bottom-nav { display: flex; align-items: center; justify-content: space-around; background: white; border-top: 1px solid var(--border); padding: 8px 0 max(8px,env(safe-area-inset-bottom)); position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; height: 60px; }
+            .mobile-bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: 10px; font-weight: 500; padding: 4px 10px; border-radius: 10px; transition: color 0.15s; white-space: nowrap; }
+            .mobile-bottom-nav a.active { color: var(--blue); }
+            .mobile-bottom-nav a i { font-size: 20px; line-height: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="mobile-bottom-nav">
+        <a href="dashboard-1.html"><i class="fa-solid fa-chart-simple"></i>Dashboard</a>
+        <a href="matching.html"><i class="fa-solid fa-magnifying-glass"></i>Mentors</a>
+        <a href="session.html" class="active"><i class="fa-solid fa-calendar-days"></i>Sessions</a>
+        <a href="messages.html"><i class="fa-regular fa-comment"></i>Messages</a>
+        <a href="profile-1.html"><i class="fa-solid fa-user"></i>Profil</a>
+    </nav>
+
+    <header class="page-topbar">
+        <a href="index.html" class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="brand-name">IFRI MentorLink</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div>
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Navigation</div>
+                    <a href="index.html"       class="menu-item"><i class="fa-solid fa-house"></i> Accueil</a>
+                    <a href="dashboard-1.html" class="menu-item"><i class="fa-solid fa-chart-simple"></i> Tableau de bord</a>
+                    <a href="matching.html"    class="menu-item"><i class="fa-solid fa-magnifying-glass"></i> Trouver un Mentor</a>
+                    <a href="session.html"     class="menu-item active"><i class="fa-solid fa-calendar-days"></i> Mes Sessions</a>
+                    <a href="messages.html"    class="menu-item"><i class="fa-regular fa-comment"></i> Messages</a>
+                </div>
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Espace</div>
+                    <a href="profile-1.html" class="menu-item"><i class="fa-solid fa-user"></i> Profil</a>
+                </div>
+            </div>
+            <div class="sidebar-group">
+                <button onclick="logout()" class="menu-item danger" style="border:none;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <div class="top-navbar">
+                <h1>Mes Sessions</h1>
+                <a href="matching.html" class="btn-action-primary" style="text-decoration:none;">
+                    <i class="fa-solid fa-plus"></i> Nouvelle session
+                </a>
+            </div>
+
+            <div class="sessions-container">
+                <div class="tabs-container">
+                    <button class="tab-btn active" onclick="filtrerSessions('toutes', this)">Toutes</button>
+                    <button class="tab-btn" onclick="filtrerSessions('en_attente', this)">En attente</button>
+                    <button class="tab-btn" onclick="filtrerSessions('confirmee', this)">Confirmées</button>
+                    <button class="tab-btn" onclick="filtrerSessions('terminee', this)">Terminées</button>
+                </div>
+
+                <div class="sessions-list" id="sessions-list">
+                    <!-- skeleton -->
+                    <div class="session-item-card"><div class="skeleton" style="height:80px;grid-column:1/-1;">&nbsp;</div></div>
+                    <div class="session-item-card"><div class="skeleton" style="height:80px;grid-column:1/-1;">&nbsp;</div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+    const API_BASE = 'http://127.0.0.1:8000/api';
+    const token    = localStorage.getItem('access_token');
+    if (!token) window.location.href = 'login-1.html';
+
+    document.getElementById('menuToggle').addEventListener('click', () =>
+        document.getElementById('sidebar').classList.toggle('open'));
+    document.querySelectorAll('.sidebar a, .sidebar button').forEach(el =>
+        el.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open')));
+
+    function logout() {
+        const refresh = localStorage.getItem('refresh_token');
+        if (refresh) fetch(`${API_BASE}/auth/logout/`, {
+            method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+            body: JSON.stringify({refresh})
+        }).catch(()=>{});
+        localStorage.clear();
+        window.location.href = 'login-1.html';
+    }
+
+    let toutesLesSessions = [];
+    let filtreActuel = 'toutes';
+
+    function formatDate(dt) {
+        if (!dt) return '—';
+        const d = new Date(dt);
+        return d.toLocaleDateString('fr-FR', { weekday:'short', day:'numeric', month:'short', year:'numeric' })
+            + ' à ' + d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    }
+
+    function statutClass(s) {
+        return { confirmee:'upcoming', en_attente:'pending', terminee:'completed', annulee:'cancelled' }[s] || 'pending';
+    }
+    function statutLabel(s) {
+        return { confirmee:'Confirmée', en_attente:'En attente', terminee:'Terminée', annulee:'Annulée' }[s] || s;
+    }
+
+    function filtrerSessions(statut, btnEl) {
+        filtreActuel = statut;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        const liste = statut === 'toutes'
+            ? toutesLesSessions
+            : toutesLesSessions.filter(s => s.statut === statut);
+        afficherSessions(liste);
+    }
+
+    function afficherSessions(sessions) {
+        const list   = document.getElementById('sessions-list');
+        const userId = JSON.parse(localStorage.getItem('user') || '{}').id;
+
+        if (!sessions.length) {
+            list.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-calendar-xmark"></i>
+                    <p>Aucune session pour le moment.</p>
+                    <p style="font-size:13px;margin-top:8px;">
+                        <a href="matching.html" style="color:var(--blue);font-weight:600;">Trouvez un mentor</a> pour démarrer.
+                    </p>
+                </div>`;
+            return;
+        }
+
+        list.innerHTML = sessions.map(s => {
+            const estMentor  = s.mentor?.id === userId;
+            const estMentore = s.mentore?.id === userId;
+            const nomAffiché = estMentor
+                ? `${s.mentore?.prenom||''} ${s.mentore?.nom||'Mentoré'}`.trim()
+                : `${s.mentor?.prenom||''} ${s.mentor?.nom||'Mentor'}`.trim();
+            const roleAffiché = estMentor
+                ? `${s.mentore?.filiere||''} · ${s.mentore?.niveau||''}`.trim()
+                : `${s.mentor?.filiere||''} · ${s.mentor?.niveau||''}`.trim();
+            const initiale   = (nomAffiché[0] || 'M').toUpperCase();
+            const sujet      = s.sujet || s.skill?.nom || 'Session de mentorat';
+            const lieu       = s.format === 'presentiel' ? 'Présentiel' : (s.lien_reunion ? 'En ligne' : s.format || '');
+
+            let boutons = '';
+            if (s.statut === 'confirmee' && s.lien_reunion)
+                boutons += `<a href="${s.lien_reunion}" target="_blank" class="btn-action-primary"><i class="fa-solid fa-video"></i> Rejoindre</a>`;
+            if (s.statut === 'en_attente' && estMentore)
+                boutons += `<button class="btn-action-outline danger" onclick="changerStatut(${s.id},'annulee')">Annuler</button>`;
+            if (s.statut === 'en_attente' && estMentor)
+                boutons += `<button class="btn-action-primary" onclick="changerStatut(${s.id},'confirmee')"><i class="fa-solid fa-check"></i> Confirmer</button>`;
+            if (s.statut === 'confirmee' && estMentor)
+                boutons += `<button class="btn-action-outline" onclick="changerStatut(${s.id},'terminee')"><i class="fa-solid fa-flag-checkered"></i> Terminer</button>`;
+            if (s.statut === 'terminee')
+                boutons += `<button class="btn-action-outline" onclick="noterSession(${s.id})"><i class="fa-regular fa-star"></i> Noter</button>`;
+
+            return `
+            <div class="session-item-card" id="session-${s.id}">
+                <div class="mentor-info-block">
+                    <div class="mentor-avatar-sm">${initiale}</div>
+                    <div>
+                        <div class="mentor-name">${nomAffiché}</div>
+                        <div class="mentor-title">${roleAffiché}</div>
+                    </div>
+                </div>
+                <div class="session-details-block">
+                    <div class="session-subject">${sujet}</div>
+                    <div class="session-meta-data">
+                        <span><i class="fa-regular fa-calendar"></i> ${formatDate(s.date_heure)}</span>
+                        ${s.duree ? `<span><i class="fa-regular fa-clock"></i> ${s.duree} min</span>` : ''}
+                        ${lieu ? `<span><i class="fa-solid fa-location-dot"></i> ${lieu}</span>` : ''}
+                    </div>
+                </div>
+                <div class="session-actions">
+                    <span class="status-badge ${statutClass(s.statut)}">${statutLabel(s.statut)}</span>
+                    ${boutons}
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    async function chargerSessions() {
+        try {
+            const res = await fetch(`${API_BASE}/sessions/`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.status === 401) { localStorage.clear(); window.location.href = 'login-1.html'; return; }
+            toutesLesSessions = await res.json();
+            filtrerSessions(filtreActuel, null);
+        } catch (err) {
+            document.getElementById('sessions-list').innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <p>Impossible de charger les sessions.</p>
+                    <p style="font-size:13px;margin-top:8px;">Vérifiez que Django est démarré.</p>
+                </div>`;
+        }
+    }
+
+    async function changerStatut(sessionId, nouveauStatut) {
+        try {
+            const res = await fetch(`${API_BASE}/sessions/${sessionId}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ statut: nouveauStatut })
+            });
+            if (res.ok) chargerSessions();
+            else {
+                const err = await res.json();
+                alert(err.detail || 'Erreur lors de la mise à jour.');
+            }
+        } catch { alert('Impossible de contacter le serveur.'); }
+    }
+
+    async function noterSession(sessionId) {
+        const note = prompt('Donnez une note de 1 à 5 à cette session :');
+        if (!note || isNaN(note) || note < 1 || note > 5) return;
+        const commentaire = prompt('Commentaire (optionnel) :') || '';
+        try {
+            await fetch(`${API_BASE}/reviews/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ session_id: sessionId, rating: parseInt(note), comment: commentaire })
+            });
+            alert('Merci pour votre avis !');
+        } catch { console.error('Erreur notation'); }
+    }
+
+    chargerSessions();
+</script>
+</body>
+</html>
