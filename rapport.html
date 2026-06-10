@@ -1,260 +1,603 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapport de projet - Groupe 51</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <style>
-        :root {
-            --bg: #0f172a;
-            --card: #111827;
-            --card-2: #0b1220;
-            --text: #e5e7eb;
-            --muted: #94a3b8;
-            --accent: #38bdf8;
-            --accent-2: #22c55e;
-            --border: rgba(148, 163, 184, 0.18);
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapport — IFRI MentorLink — PIL_2526_51</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --green-mid: #22c55e;
+      --dark: #0f1a12;
+      --ink: #1a2e1d;
+      --muted: #4d6b52;
+      --border: #d1e8d4;
+      --bg: #f6fbf6;
+      --white: #ffffff;
+      --card-shadow: 0 2px 12px rgba(22,163,74,0.07);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
 
-        body {
-            background:
-                radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 28%),
-                radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.14), transparent 26%),
-                linear-gradient(180deg, #08101f 0%, #0f172a 100%);
-            color: var(--text);
-            min-height: 100vh;
-        }
+    /* ── TOPBAR ── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: var(--dark);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 52px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .topbar-brand {
+      font-family: 'Sora', sans-serif;
+      font-size: 1rem; font-weight: 800;
+      color: var(--green-mid); letter-spacing: -0.3px;
+    }
+    .topbar-group { font-size: 0.72rem; color: #6ee7a0; letter-spacing: 0.08em; text-transform: uppercase; }
 
-        .section {
-            background: rgba(17, 24, 39, 0.92);
-            padding: 24px;
-            margin-bottom: 20px;
-            border-radius: 18px;
-            border: 1px solid var(--border);
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
-            backdrop-filter: blur(10px);
-        }
+    /* ── LAYOUT ── */
+    .layout { display: flex; min-height: 100vh; padding-top: 52px; }
 
-        .hero {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(34, 197, 94, 0.12));
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 24px;
-            padding: 34px 28px;
-            margin-bottom: 28px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
-        }
+    /* ── TOC ── */
+    .toc {
+      width: 240px; flex-shrink: 0;
+      position: fixed; top: 52px; left: 0; bottom: 0;
+      overflow-y: auto;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 1.8rem 1rem;
+    }
+    .toc-title {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--green);
+      margin-bottom: 0.8rem; padding: 0 6px;
+    }
+    .toc a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 8px;
+      color: var(--muted); text-decoration: none;
+      font-size: 0.82rem; transition: all 0.18s;
+      margin-bottom: 2px;
+    }
+    .toc a:hover { background: var(--green-light); color: var(--green); }
+    .toc a.active { background: var(--green-light); color: var(--green); font-weight: 600; }
+    .toc-sep { height: 1px; background: var(--border); margin: 10px 6px; }
 
-        h1,
-        h2,
-        h3,
-        h4 {
-            color: #f8fafc;
-        }
+    /* ── MAIN ── */
+    .main { margin-left: 240px; padding: 3rem 3.5rem; max-width: 900px; }
 
-        .lead,
-        p,
-        li,
-        td,
-        th {
-            color: var(--text);
-        }
+    /* ── COVER ── */
+    .cover {
+      background: var(--dark);
+      border-radius: 20px;
+      padding: 3rem;
+      margin-bottom: 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,197,94,0.18), transparent 70%);
+    }
+    .cover-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3);
+      color: #6ee7a0; font-size: 0.72rem; font-weight: 600;
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 1.4rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .cover h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.8rem; font-weight: 800;
+      color: white; letter-spacing: -0.03em; line-height: 1.1;
+      margin-bottom: 0.7rem;
+    }
+    .cover h1 em { color: var(--green-mid); font-style: normal; }
+    .cover-desc { color: rgba(255,255,255,0.65); font-size: 0.95rem; margin-bottom: 2rem; }
+    .cover-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cover-pill {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.8); font-size: 0.75rem;
+      padding: 5px 13px; border-radius: 20px;
+    }
 
-        .muted {
-            color: var(--muted);
-        }
+    /* ── SECTIONS ── */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 72px; }
+    .sec-eyebrow {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--green);
+      margin-bottom: 0.5rem;
+    }
+    .sec-eyebrow::before {
+      content: ''; width: 20px; height: 2px;
+      background: var(--green); border-radius: 2px;
+    }
+    h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.7rem; font-weight: 800;
+      color: var(--dark); letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    h3 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 1.4rem 0 0.5rem; }
+    p { color: #374151; margin-bottom: 0.9rem; }
+    hr.div { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 
-        .badge-soft {
-            display: inline-block;
-            padding: 0.4rem 0.75rem;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            color: #bdeafe;
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            font-size: 0.9rem;
-        }
+    /* ── MEMBERS ── */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+      gap: 1rem; margin-top: 1.2rem;
+    }
+    .member-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.2rem;
+      box-shadow: var(--card-shadow); transition: 0.2s;
+    }
+    .member-card:hover { border-color: #86efac; box-shadow: 0 6px 20px rgba(22,163,74,0.1); }
+    .member-av {
+      width: 40px; height: 40px; border-radius: 40px;
+      background: var(--green-light); color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Sora', sans-serif; font-weight: 800; font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .member-name { font-weight: 700; font-size: 0.9rem; color: var(--dark); margin-bottom: 3px; }
+    .member-role {
+      font-size: 0.7rem; font-weight: 600;
+      background: var(--green-light); color: var(--green);
+      display: inline-block; padding: 2px 9px; border-radius: 20px; margin-bottom: 7px;
+    }
+    .member-contrib { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
 
-        .table-darkish {
-            width: 100%;
-            border-collapse: collapse;
-            overflow: hidden;
-            border-radius: 14px;
-        }
+    /* ── TABLE ── */
+    .tbl { width: 100%; border-collapse: collapse; margin: 1rem 0; border-radius: 12px; overflow: hidden; box-shadow: var(--card-shadow); }
+    .tbl th { background: var(--dark); color: #d1fae5; padding: 11px 14px; font-size: 0.75rem; text-align: left; font-weight: 600; }
+    .tbl td { padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--white); font-size: 0.82rem; color: var(--ink); }
+    .tbl tr:last-child td { border-bottom: none; }
 
-        .table-darkish th,
-        .table-darkish td {
-            border: 1px solid var(--border);
-            padding: 12px 14px;
-            vertical-align: top;
-        }
+    /* ── PAGES GRID ── */
+    .pages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 0.9rem; margin-top: 1.2rem; }
+    .page-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: var(--card-shadow); }
+    .page-card-name { font-weight: 700; font-size: 0.85rem; color: var(--dark); margin-bottom: 4px; }
+    .page-card-desc { font-size: 0.73rem; color: var(--muted); line-height: 1.5; }
+    .badge { display: inline-block; font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px; }
+    .b-land { background: #fef9c3; color: #854d0e; }
+    .b-auth { background: #fee2e2; color: #991b1b; }
+    .b-app  { background: var(--green-light); color: var(--green); }
 
-        .table-darkish th {
-            background: rgba(56, 189, 248, 0.12);
-        }
+    /* ── API TABLE ── */
+    .method { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 0.65rem; font-weight: 700; margin-right: 3px; font-family: monospace; }
+    .get    { background: #d1fae5; color: #065f46; }
+    .post   { background: #dbeafe; color: #1e40af; }
+    .patch  { background: #fef3c7; color: #92400e; }
+    .tbl td:first-child { font-family: monospace; color: var(--green); font-size: 0.78rem; }
 
-        .section-title {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 16px;
-        }
+    /* ── MATCHING ── */
+    .formula-box { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--card-shadow); margin: 1rem 0; }
+    .formula-row { display: flex; align-items: flex-start; gap: 1rem; padding: 13px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .formula-row:last-child { border-bottom: none; }
+    .formula-name { font-weight: 700; font-size: 0.85rem; color: var(--dark); min-width: 120px; }
+    .formula-pts { background: var(--green); color: white; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+    .formula-desc { font-size: 0.78rem; color: var(--muted); flex: 1; }
 
-        .section-title span {
-            width: 12px;
-            height: 12px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
-        }
-    </style>
+    .example-box {
+      background: linear-gradient(135deg, #f0fdf4, #f6fbf6);
+      border: 1px solid #86efac; border-radius: 14px;
+      padding: 1.4rem; margin-top: 1rem;
+    }
+    .example-box h4 { font-family: 'Sora', sans-serif; font-size: 0.9rem; color: var(--dark); margin-bottom: 0.8rem; }
+    .ex-line { font-size: 0.8rem; color: var(--ink); margin-bottom: 5px; }
+    .ex-total { margin-top: 12px; background: var(--green); color: white; display: inline-block; padding: 5px 16px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+
+    /* ── STEPS ── */
+    .steps { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1.2rem; }
+    .step { display: flex; gap: 1rem; align-items: flex-start; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; box-shadow: var(--card-shadow); }
+    .step-n { width: 28px; height: 28px; border-radius: 28px; background: var(--green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; flex-shrink: 0; font-family: 'Sora', sans-serif; }
+    .step-title { font-weight: 700; font-size: 0.88rem; color: var(--dark); margin-bottom: 5px; }
+    .step-body { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── CODE ── */
+    pre { background: var(--dark); color: #bbf7d0; border-radius: 12px; padding: 1.1rem; font-size: 0.78rem; margin: 0.7rem 0; overflow-x: auto; }
+    code { background: var(--green-light); color: var(--green); padding: 1px 7px; border-radius: 6px; font-size: 0.78rem; }
+    pre code { background: none; color: inherit; padding: 0; }
+
+    /* ── INFO BOX ── */
+    .info { background: var(--green-light); border-left: 3px solid var(--green); border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 0.83rem; color: #14532d; margin: 1rem 0; }
+
+    /* ── FOOTER ── */
+    .footer { background: var(--dark); color: #6ee7a0; text-align: center; padding: 1.4rem; font-size: 0.75rem; border-radius: 14px; margin-top: 2rem; }
+
+    @media (max-width: 860px) {
+      .toc { display: none; }
+      .main { margin-left: 0; padding: 1.5rem; }
+      .topbar { padding: 0 1.2rem; }
+    }
+  </style>
 </head>
-
 <body>
-    <div class="container my-5">
-        <div class="hero text-center">
-            <span class="badge-soft mb-3">Groupe 51</span>
-            <h1 class="mb-2">Rapport de projet HTML</h1>
-            <p class="lead mb-0">TOSSA Junior, Brian CODJIA, Aurlane ADJOVI, Nathan VIHO HOUNKPE, HOUSSOU Joaddane, Ozias NELSON, IDRISSOU Hachmir</p>
-            <p class="muted mt-3 mb-0">Projet IFRI MentorLink - Plateforme de mentorat académique</p>
 
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">1 - Présentation du projet</h2></div>
-            <p>IFRI MentorLink est une plateforme web de mentorat académique permettant aux étudiants de trouver des mentors selon leur filière, leur niveau d'étude et leurs centres d'intérêt. Le projet vise à faciliter l'accompagnement, l'échange d'expérience et l'orientation entre apprenants.</p>
+<div class="topbar">
+  <div class="topbar-brand">IFRI MentorLink</div>
+  <div class="topbar-group">Groupe 51 — PIL_2526_51</div>
+</div>
 
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">2 - Nom du groupe et liste des membres</h2></div>
-            <p><strong>Nom du groupe :</strong> Groupe 51</p>
-            <ul class="mb-0">
-                <li>TOSSA Junior</li>
-                <li>Brian CODJIA</li>
-                <li>Aurlane ADJOVI</li>
-                <li>Nathan VIHO HOUNKPE</li>
-                <li>HOUSSOU Joaddane</li>
-                <li>Ozias NELSON</li>
-                <li>IDRISSOU Hachmir</li>
-            </ul>
+<div class="layout">
 
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">3 - Fonctionnement interne du groupe</h2></div>
-            <p>Le groupe a travaillé de manière collaborative avec une répartition claire des responsabilités. Des points de suivi réguliers ont permis de coordonner le travail, de vérifier l'avancement des tâches et de corriger les écarts entre le backend, le frontend et la logique de matching.</p>
-            <p class="mb-0">La communication s'est faite principalement en ligne et chaque membre a contribué sur son domaine afin d'assurer une cohérence globale du projet.</p>
+  <!-- TOC -->
+  <nav class="toc">
+    <div class="toc-title">Sommaire</div>
+    <a href="#presentation">1. Présentation</a>
+    <a href="#membres">2. Membres</a>
+    <a href="#organisation">3. Organisation</a>
+    <a href="#contributions">4. Contributions</a>
+    <div class="toc-sep"></div>
+    <a href="#conception">5. Conception</a>
+    <a href="#pages">6. Pages HTML</a>
+    <a href="#api">7. API Backend</a>
+    <a href="#matching">8. Matching</a>
+    <div class="toc-sep"></div>
+    <a href="#deploiement">9. Déploiement</a>
+    <a href="#manuel">10. Manuel</a>
+    <a href="#structure">11. Structure</a>
+    <a href="#conclusion">12. Conclusion</a>
+  </nav>
 
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">4 - Rôle et contribution de chaque membre</h2></div>
-            <table class="table-darkish">
-                <thead>
-                    <tr>
-                        <th>Membre</th>
-                        <th>Rôle / contribution</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>TOSSA Junior</td>
-                        <td>BDD et uniformisation backend-frontend.</td>
-                    </tr>
-                    <tr>
-                        <td>Brian CODJIA</td>
-                        <td>Backend auth, matching, maquettes, création dépôt GitHub, coordination technique.</td>
-                    </tr>
-                    <tr>
-                        <td>Aurlane ADJOVI</td>
-                        <td>Développement backend de la messagerie.</td>
-                    </tr>
-                    <tr>
-                        <td>Nathan VIHO HOUNKPE</td>
-                        <td>Intégration frontend et mise en forme des interfaces.</td>
-                    </tr>
-                    <tr>
-                        <td>HOUSSOU Joaddane</td>
-                        <td>Intégration frontend et ajustements visuels des pages.</td>
-                    </tr>
-                    <tr>
-                        <td>Ozias NELSON</td>
-                        <td>Conception et implémentation de l'algorithme de matching.</td>
-                    </tr>
-                    <tr>
-                        <td>IDRISSOU Hachmir</td>
-                        <td>Conception et optimisation de l'algorithme de matching.</td>
-                    </tr>
-                </tbody>
-            </table>
+  <main class="main">
 
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">5 - Description de la conception</h2></div>
-            <p><strong>Structure du projet :</strong> le projet est organisé autour de plusieurs pages HTML distinctes, chacune correspondant à une fonctionnalité précise comme l'accueil, la connexion, l'inscription, le dashboard, le profil, le matching, la messagerie, la récupération de compte et les sessions.</p>
-            <p><strong>Base de données :</strong> une base de données relationnelle est prévue pour stocker les comptes utilisateurs, les profils, les messages et les données nécessaires au fonctionnement du matching.</p>
-            <p><strong>Logique métier :</strong> le backend gère l'authentification, les profils, la messagerie et la préparation des données utilisées par l'algorithme de mise en relation.</p>
-            <p class="mb-0"><strong>Frontend :</strong> les interfaces ont été harmonisées pour offrir une navigation simple, cohérente et adaptée à l'utilisation mobile.</p>
-
-
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">6 - Démarche suivie</h2></div>
-            <ol class="mb-0">
-                <li>Analyse des besoins et définition des fonctionnalités du projet.</li>
-                <li>Répartition des tâches entre les membres selon les compétences.</li>
-                <li>Création des maquettes et des pages HTML principales.</li>
-                <li>Développement des modules backend et de l'algorithme de matching.</li>
-                <li>Intégration frontend, corrections et uniformisation de l'ensemble.</li>
-                <li>Tests, ajustements finaux et préparation du livrable HTML.</li>
-            </ol>
-
-
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">7 - Instructions de déploiement</h2></div>
-            <ol class="mb-0">
-                <li>Cloner le dépôt GitHub du projet.</li>
-                <li>Configurer la base de données et les variables d'environnement nécessaires.</li>
-                <li>Installer les dépendances du backend et du frontend si besoin.</li>
-                <li>Lancer le serveur backend puis ouvrir les pages HTML dans le navigateur ou via le serveur d'application.</li>
-                <li>Vérifier l'accès aux modules de connexion, profil, messagerie et matching.</li>
-            </ol>
-
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">8 - Manuel d'utilisation</h2></div>
-            <ol class="mb-0">
-                <li>Ouvrir la page d'accueil du projet.</li>
-                <li>Créer un compte ou se connecter à un compte existant.</li>
-                <li>Compléter et consulter son profil utilisateur.</li>
-                <li>Utiliser la page de matching pour trouver des profils compatibles.</li>
-                <li>Envoyer et recevoir des messages via l'interface de messagerie.</li>
-            </ol>
-
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">9 - Structure du projet</h2></div>
-            <p class="mb-2">La structure du projet est organisée autour d’une application Django.</p>
-            <pre class="mb-0 text-light" style="white-space: pre-wrap; background: rgba(2, 6, 23, 0.5); border: 1px solid var(--border); border-radius: 14px; padding: 16px;">PIL1_2526_51/
-├── backend-mentorlink/  (tout le code Django)
-│   ├── accounts/        (authentification / profils / comptes)
-│   ├── config/          (configuration Django)
-│   ├── matching/       (algorithmes et logique de mise en relation)
-│   ├── messagerie/      (gestion des messages)
-│   ├── seances/         (gestion des séances)
-│   ├── skills/          (gestion des compétences / intérêts)
-│   ├── templates/      (pages HTML/templates)
-│   ├── manage.py
-│   └── requirements.txt
-├── maquette/            (contenu de maquettes fourni dans le projet)
-├── mentorlink_schema.sql (script SQL pour la base de données)
-├── .gitignore
-└── README.md</pre>
-        </div>
-        <div class="section">
-            <div class="section-title"><span></span><h2 class="mb-0">10 - Conclusion</h2></div>
-            <p class="mb-0">Ce projet a permis au groupe 51 de mettre en pratique des compétences complémentaires en backend, frontend, base de données et algorithmique. Le livrable final présente une base cohérente, structurée et évolutive pour une plateforme de mentorat académique.</p>
-
-        </div>
+    <!-- COVER -->
+    <div class="cover">
+      <div class="cover-tag">Projet Intégrateur 2025-2026</div>
+      <h1>IFRI <em>MentorLink</em></h1>
+      <p class="cover-desc">Plateforme de mentorat académique — Rapport de projet — Groupe 51</p>
+      <div class="cover-pills">
+        <span class="cover-pill">Université d'Abomey-Calavi — IFRI</span>
+        <span class="cover-pill">Django REST Framework</span>
+        <span class="cover-pill">PostgreSQL · Supabase</span>
+        <span class="cover-pill">HTML · CSS · JS</span>
+        <span class="cover-pill">JWT Auth</span>
+        <span class="cover-pill">7 membres</span>
+      </div>
     </div>
-</body>
 
+    <!-- 1 -->
+    <section id="presentation">
+      <div class="sec-eyebrow">Introduction</div>
+      <h2>Présentation du projet</h2>
+      <p>IFRI MentorLink est une plateforme web de mentorat académique permettant aux étudiants de trouver des mentors selon leur filière, leur niveau d'étude et leurs compétences. Le projet vise à faciliter l'accompagnement, l'échange d'expérience et l'orientation entre apprenants au sein de l'IFRI.</p>
+      <p>Le système repose sur un algorithme de matching multicritères (compétences, disponibilités, filière, niveau) qui calcule automatiquement un score de compatibilité entre chaque mentoré et les mentors disponibles.</p>
+      <div class="info">💡 <strong>Périmètre fonctionnel :</strong> inscription, connexion, profil, matching de mentors, messagerie, gestion des sessions de mentorat, récupération de mot de passe.</div>
+    </section>
+
+    <hr class="div">
+
+    <!-- 2 -->
+    <section id="membres">
+      <div class="sec-eyebrow">Équipe</div>
+      <h2>Membres du groupe 51</h2>
+      <div class="members-grid">
+        <div class="member-card">
+          <div class="member-av">TJ</div>
+          <div class="member-name">TOSSA Junior</div>
+          <div class="member-role">BDD & Intégration finale</div>
+          <div class="member-contrib">Schéma SQL, uniformisation backend-frontend, connexion des appels API dans les pages, intégration finale du projet.</div>
+        </div>
+        <div class="member-card">
+          <div class="member-av">BC</div>
+          <div class="member-name">Brian CODJIA</div>
+          <div class="member-role">Lead technique</div>
+          <div class="member-contrib">Backend auth, matching, maquettes, création du dépôt GitHub, coordination technique globale.</div>
+        </div>
+        <div class="member-card">
+          <div class="member-av">AA</div>
+          <div class="member-name">Aurlane ADJOVI</div>
+          <div class="member-role">Backend Messagerie</div>
+          <div class="member-contrib">Développement backend de la messagerie, gestion des conversations et des messages.</div>
+        </div>
+        <div class="member-card">
+          <div class="member-av">NV</div>
+          <div class="member-name">Nathan VIHO HOUNKPE</div>
+          <div class="member-role">Frontend</div>
+          <div class="member-contrib">Mise en forme des interfaces, design des pages HTML, harmonisation visuelle.</div>
+        </div>
+        <div class="member-card">
+          <div class="member-av">HJ</div>
+          <div class="member-name">HOUSSOU Joaddane</div>
+          <div class="member-role">Frontend</div>
+          <div class="member-contrib">Mise en forme et ajustements visuels des pages, cohérence du design system.</div>
+        </div>
+        <div class="member-card">
+          <div class="member-av">ON</div>
+          <div class="member-name">Ozias NELSON</div>
+          <div class="member-role">Algorithme Matching</div>
+          <div class="member-contrib">Conception et implémentation de l'algorithme de matching multicritères.</div>
+        </div>
+        <div class="member-card">
+          <div class="member-av">IH</div>
+          <div class="member-name">IDRISSOU Hachmir</div>
+          <div class="member-role">Algorithme Matching</div>
+          <div class="member-contrib">Optimisation de l'algorithme, pondération des critères et tests sur données réelles.</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- 3 -->
+    <section id="organisation">
+      <div class="sec-eyebrow">Méthode de travail</div>
+      <h2>Fonctionnement interne du groupe</h2>
+      <p>Le groupe a travaillé de manière collaborative avec une répartition claire des responsabilités par domaine : backend, frontend et algorithmique. Des points de suivi réguliers ont permis de coordonner le travail, de vérifier l'avancement et de corriger les écarts entre les différentes couches du projet.</p>
+      <p>La communication s'est faite principalement en ligne via un dépôt GitHub partagé. Chaque membre a travaillé sur sa branche avant de merger dans le main, garantissant une intégration continue et une cohérence globale.</p>
+    </section>
+
+    <hr class="div">
+
+    <!-- 4 -->
+    <section id="contributions">
+      <div class="sec-eyebrow">Répartition</div>
+      <h2>Rôle et contribution de chaque membre</h2>
+      <table class="tbl">
+        <thead><tr><th>Membre</th><th>Domaine</th><th>Contribution</th></tr></thead>
+        <tbody>
+          <tr><td>TOSSA Junior</td><td>BDD / Intégration</td><td>Schéma SQL, modèles Django, uniformisation backend-frontend, connexion des appels API, intégration finale</td></tr>
+          <tr><td>Brian CODJIA</td><td>Backend / Coordination</td><td>Auth JWT, matching, maquettes, GitHub, coordination technique, settings.py</td></tr>
+          <tr><td>Aurlane ADJOVI</td><td>Backend</td><td>Module messagerie : conversations, messages, vues et routes API</td></tr>
+          <tr><td>Nathan VIHO HOUNKPE</td><td>Frontend</td><td>Mise en forme des interfaces et design des pages HTML</td></tr>
+          <tr><td>HOUSSOU Joaddane</td><td>Frontend</td><td>Ajustements visuels des pages, harmonisation du design system</td></tr>
+          <tr><td>Ozias NELSON</td><td>Algorithme</td><td>Implémentation <code>score_match()</code>, critères compétences et disponibilités</td></tr>
+          <tr><td>IDRISSOU Hachmir</td><td>Algorithme</td><td>Pondération filière/niveau, optimisation, tests de performance</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <hr class="div">
+
+    <!-- 5 -->
+    <section id="conception">
+      <div class="sec-eyebrow">Architecture</div>
+      <h2>Description de la conception</h2>
+      <h3>Structure du projet</h3>
+      <p>Le projet est organisé autour d'une application Django REST Framework avec une base de données PostgreSQL hébergée sur Supabase. Le frontend est constitué de pages HTML/CSS/JS statiques communiquant avec le backend via des appels <code>fetch</code> authentifiés par JWT.</p>
+      <h3>Base de données</h3>
+      <p>Le schéma relationnel comporte les tables : <code>users</code>, <code>skills</code>, <code>user_skills</code>, <code>disponibilites</code>, <code>conversations</code>, <code>messages</code>, <code>sessions</code>, <code>reviews</code>. Les modèles Django utilisent <code>managed = False</code> pour pointer directement sur le schéma SQL existant.</p>
+      <h3>Authentification</h3>
+      <p>L'authentification repose sur JWT (Simple JWT). À la connexion, un <code>access_token</code> (2h) et un <code>refresh_token</code> (7 jours) sont générés et stockés dans <code>localStorage</code>. Chaque page vérifie la présence du token et redirige vers la page de connexion en cas d'expiration.</p>
+      <h3>Frontend</h3>
+      <p>Les interfaces sont harmonisées autour d'un design system unique : police DM Sans + Fraunces, variables CSS <code>--blue</code>, <code>--ink</code>, <code>--border</code>. La navigation est cohérente entre toutes les pages avec sidebar desktop et bottom nav mobile.</p>
+    </section>
+
+    <hr class="div">
+
+    <!-- 6 -->
+    <section id="pages">
+      <div class="sec-eyebrow">Frontend</div>
+      <h2>Pages HTML de l'application</h2>
+      <div class="pages-grid">
+        <div class="page-card"><span class="badge b-land">Landing</span><div class="page-card-name">index.html</div><div class="page-card-desc">Page d'accueil publique. Hero, fonctionnalités, témoignages, CTA inscription/connexion.</div></div>
+        <div class="page-card"><span class="badge b-auth">Auth</span><div class="page-card-name">login-1.html</div><div class="page-card-desc">Connexion par email ou téléphone + mot de passe. Génère et stocke le token JWT.</div></div>
+        <div class="page-card"><span class="badge b-auth">Auth</span><div class="page-card-name">register-1.html</div><div class="page-card-desc">Inscription en 5 étapes : infos perso, filière/niveau, compétences, lacunes, disponibilités.</div></div>
+        <div class="page-card"><span class="badge b-auth">Auth</span><div class="page-card-name">recover.html</div><div class="page-card-desc">Récupération de mot de passe en 3 étapes : envoi OTP, vérification du code, nouveau mot de passe.</div></div>
+        <div class="page-card"><span class="badge b-app">App</span><div class="page-card-name">dashboard-1.html</div><div class="page-card-desc">Tableau de bord : sessions à venir, stats, suggestions de mentors.</div></div>
+        <div class="page-card"><span class="badge b-app">App</span><div class="page-card-name">matching.html</div><div class="page-card-desc">Liste des mentors avec score de compatibilité, filtres, modale de demande de session.</div></div>
+        <div class="page-card"><span class="badge b-app">App</span><div class="page-card-name">session.html</div><div class="page-card-desc">Gestion des sessions : onglets par statut, actions selon le rôle mentor/mentoré.</div></div>
+        <div class="page-card"><span class="badge b-app">App</span><div class="page-card-name">messages.html</div><div class="page-card-desc">Messagerie : liste des conversations, envoi et réception de messages.</div></div>
+        <div class="page-card"><span class="badge b-app">App</span><div class="page-card-name">profile-1.html</div><div class="page-card-desc">Profil utilisateur : infos perso, compétences, lacunes, disponibilités.</div></div>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- 7 -->
+    <section id="api">
+      <div class="sec-eyebrow">Backend</div>
+      <h2>API Backend — Endpoints principaux</h2>
+      <h3>Authentification</h3>
+      <table class="tbl">
+        <thead><tr><th>Route</th><th>Méthode</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>/api/auth/register/</td><td><span class="method post">POST</span></td><td>Inscription + sauvegarde des compétences/lacunes</td></tr>
+          <tr><td>/api/auth/login/</td><td><span class="method post">POST</span></td><td>Connexion par email ou téléphone → tokens JWT</td></tr>
+          <tr><td>/api/auth/logout/</td><td><span class="method post">POST</span></td><td>Déconnexion (blacklist du refresh token)</td></tr>
+          <tr><td>/api/auth/password-reset/</td><td><span class="method post">POST</span></td><td>Envoi du code OTP par email</td></tr>
+          <tr><td>/api/auth/password-reset/verify/</td><td><span class="method post">POST</span></td><td>Vérification du code → reset_token</td></tr>
+          <tr><td>/api/auth/password-reset/confirm/</td><td><span class="method post">POST</span></td><td>Réinitialisation du mot de passe</td></tr>
+          <tr><td>/api/profile/me/</td><td><span class="method get">GET</span> <span class="method patch">PATCH</span></td><td>Voir / modifier son profil</td></tr>
+          <tr><td>/api/profile/me/competences/</td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>Lister / ajouter ses compétences</td></tr>
+        </tbody>
+      </table>
+      <h3>Matching & Sessions</h3>
+      <table class="tbl">
+        <thead><tr><th>Route</th><th>Méthode</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>/api/matching/</td><td><span class="method get">GET</span></td><td>Mentors compatibles avec scores calculés</td></tr>
+          <tr><td>/api/users/</td><td><span class="method get">GET</span></td><td>Liste des utilisateurs actifs (profils publics)</td></tr>
+          <tr><td>/api/sessions/</td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>Lister / créer une demande de session</td></tr>
+          <tr><td>/api/sessions/&lt;id&gt;/</td><td><span class="method patch">PATCH</span></td><td>Confirmer / annuler / terminer une session</td></tr>
+          <tr><td>/api/conversations/</td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>Lister / créer une conversation</td></tr>
+          <tr><td>/api/conversations/&lt;id&gt;/messages/</td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>Lire / envoyer des messages</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <hr class="div">
+
+    <!-- 8 -->
+    <section id="matching">
+      <div class="sec-eyebrow">Logique métier</div>
+      <h2>Algorithme de matching</h2>
+      <p>L'algorithme calcule un score de compatibilité sur 100 points entre un mentoré et chaque mentor disponible, selon 4 critères pondérés :</p>
+      <div class="formula-box">
+        <div class="formula-row">
+          <span class="formula-name">Compétences</span>
+          <span class="formula-pts">50 pts max</span>
+          <span class="formula-desc">Ratio des lacunes du mentoré couvertes par les maîtrises du mentor × 50.</span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-name">Disponibilités</span>
+          <span class="formula-pts">30 pts max</span>
+          <span class="formula-desc">6 points par créneau commun (jour + heure début + heure fin). Plafonné à 30.</span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-name">Filière</span>
+          <span class="formula-pts">15 pts max</span>
+          <span class="formula-desc">Identiques : +15. Très proches (GL-IA, GL-IM...) : +8. Proches : +4.</span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-name">Niveau</span>
+          <span class="formula-pts">5 pts max</span>
+          <span class="formula-desc">Supérieur direct (+1 niveau) : +5. Supérieur éloigné : +3. Même niveau : +2.</span>
+        </div>
+      </div>
+      <div class="example-box">
+        <h4>⚡ Exemple de calcul</h4>
+        <p style="font-size:0.8rem;margin-bottom:10px;color:#374151;"><strong>Mentoré :</strong> L2 GL — Lacunes : Django, SQL &nbsp;|&nbsp; <strong>Mentor :</strong> L3 IA — Maîtrises : Django, DevOps, Algorithmique</p>
+        <div class="ex-line">🔵 <strong>Compétences :</strong> 1 lacune couverte / 2 → 0.5 × 50 = <strong>25 pts</strong></div>
+        <div class="ex-line">🟢 <strong>Disponibilités :</strong> 1 créneau commun → 1 × 6 = <strong>6 pts</strong></div>
+        <div class="ex-line">🟡 <strong>Filière :</strong> GL + IA = très proches → <strong>8 pts</strong></div>
+        <div class="ex-line">🟠 <strong>Niveau :</strong> L3 vs L2 = supérieur direct → <strong>5 pts</strong></div>
+        <div class="ex-total">Score final : 25 + 6 + 8 + 5 = 44 / 100</div>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- 9 -->
+    <section id="deploiement">
+      <div class="sec-eyebrow">Mise en route</div>
+      <h2>Instructions de déploiement</h2>
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><div><div class="step-title">Cloner le dépôt</div><pre><code>git clone https://github.com/[org]/PIL1_2526_51.git
+cd PIL1_2526_51/backend-mentorlink</code></pre></div></div>
+        <div class="step"><div class="step-n">2</div><div><div class="step-title">Environnement virtuel</div><pre><code>python -m venv venv
+venv\Scripts\activate      # Windows
+source venv/bin/activate   # Linux/Mac</code></pre></div></div>
+        <div class="step"><div class="step-n">3</div><div><div class="step-title">Dépendances</div><pre><code>pip install -r requirements.txt</code></pre></div></div>
+        <div class="step"><div class="step-n">4</div><div><div class="step-title">Fichier .env</div><div class="step-body">Créer le fichier <code>.env</code> à la racine de <code>PIL1_2526_51/</code> avec : <code>SECRET_KEY</code>, <code>DB_PASSWORD</code>, <code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code> (mot de passe d'application Google).</div></div></div>
+        <div class="step"><div class="step-n">5</div><div><div class="step-title">Base de données</div><div class="step-body">PostgreSQL hébergée sur Supabase. Le schéma SQL est disponible à la racine du dépôt (<code>mentorlink_schema.sql</code>).</div></div></div>
+        <div class="step"><div class="step-n">6</div><div><div class="step-title">Lancer le serveur Django</div><pre><code>python manage.py runserver</code></pre><div class="step-body">→ API disponible sur <code>http://127.0.0.1:8000/api/</code></div></div></div>
+        <div class="step"><div class="step-n">7</div><div><div class="step-title">Ouvrir le frontend</div><div class="step-body">Ouvrir le dossier <code>templates/</code> dans VSCode → clic droit sur <code>index.html</code> → <strong>Open with Live Server</strong>.</div></div></div>
+      </div>
+    </section>
+
+    <hr class="div">
+
+    <!-- 10 -->
+    <section id="manuel">
+      <div class="sec-eyebrow">Guide utilisateur</div>
+      <h2>Manuel d'utilisation</h2>
+
+      <h3>🔐 1 — Créer un compte</h3>
+      <ol style="padding-left:1.5rem;margin-bottom:1rem;color:#374151;font-size:0.88rem;">
+        <li>Ouvrir la page d'accueil et cliquer <strong>"S'inscrire"</strong></li>
+        <li>Remplir les 5 étapes : nom/prénom, filière/niveau, compétences maîtrisées, lacunes, disponibilités</li>
+        <li>Cliquer <strong>"Créer mon compte"</strong> → redirection automatique vers le dashboard</li>
+      </ol>
+
+      <h3>🔑 2 — Se connecter</h3>
+      <ol style="padding-left:1.5rem;margin-bottom:1rem;color:#374151;font-size:0.88rem;">
+        <li>Aller sur la page de connexion</li>
+        <li>Entrer son email <strong>ou</strong> son numéro de téléphone + mot de passe</li>
+        <li>Cliquer <strong>"Se connecter"</strong></li>
+      </ol>
+
+      <h3>🤝 3 — Trouver un mentor</h3>
+      <ol style="padding-left:1.5rem;margin-bottom:1rem;color:#374151;font-size:0.88rem;">
+        <li>Aller dans <strong>"Mentors"</strong> depuis le menu</li>
+        <li>Consulter les scores de compatibilité calculés automatiquement</li>
+        <li>Cliquer <strong>"Demander session"</strong> pour envoyer une demande avec date, heure et sujet</li>
+        <li>Ou cliquer <strong>"Contacter"</strong> pour démarrer une conversation directe</li>
+      </ol>
+
+      <h3>📅 4 — Gérer ses sessions</h3>
+      <ol style="padding-left:1.5rem;margin-bottom:1rem;color:#374151;font-size:0.88rem;">
+        <li>Aller dans <strong>"Sessions"</strong></li>
+        <li>Filtrer par statut : En attente / Confirmées / Terminées</li>
+        <li>Le mentor peut <strong>Confirmer</strong> une demande reçue</li>
+        <li>Le mentoré peut <strong>Annuler</strong> une session en attente</li>
+        <li>Après la session, noter le mentor avec le bouton <strong>"Noter"</strong></li>
+      </ol>
+
+      <h3>💬 5 — Messagerie</h3>
+      <ol style="padding-left:1.5rem;margin-bottom:1rem;color:#374151;font-size:0.88rem;">
+        <li>Cliquer sur <strong>"Messages"</strong> dans le menu</li>
+        <li>Sélectionner une conversation</li>
+        <li>Taper un message et appuyer sur <strong>Entrée</strong> ou cliquer <strong>"Envoyer"</strong></li>
+      </ol>
+    </section>
+
+    <hr class="div">
+
+    <!-- 11 -->
+    <section id="structure">
+      <div class="sec-eyebrow">Organisation des fichiers</div>
+      <h2>Structure du projet</h2>
+      <pre>PIL1_2526_51/
+├── .env                          ← Variables d'environnement
+├── mentorlink_schema.sql         ← Schéma SQL
+├── README.md
+└── backend-mentorlink/
+    ├── manage.py
+    ├── requirements.txt
+    ├── config/
+    │   ├── settings.py           ← DB, JWT, Email, CORS
+    │   └── urls.py               ← Routeur principal
+    ├── accounts/                 ← Auth, profils, compétences
+    ├── matching/                 ← Algorithme de matching
+    ├── messagerie/               ← Conversations et messages
+    ├── seances/                  ← Sessions de mentorat
+    ├── skills/                   ← Référentiel des compétences
+    └── templates/                ← Pages HTML frontend
+        ├── index.html
+        ├── login-1.html
+        ├── register-1.html
+        ├── recover.html
+        ├── dashboard-1.html
+        ├── matching.html
+        ├── session.html
+        ├── messages.html
+        └── profile-1.html</pre>
+    </section>
+
+    <hr class="div">
+
+    <!-- 12 -->
+    <section id="conclusion">
+      <div class="sec-eyebrow">Bilan final</div>
+      <h2>Conclusion</h2>
+      <p>Ce projet a permis au groupe 51 de mettre en pratique des compétences complémentaires en backend Django, frontend HTML/CSS/JS, base de données PostgreSQL et algorithmique de recommandation. Le livrable final présente une plateforme cohérente, structurée et fonctionnelle, avec un système d'authentification JWT, un algorithme de matching multicritères, une messagerie et une gestion complète des sessions de mentorat.</p>
+      <p>L'ensemble des modules est branché sur une base de données réelle hébergée sur Supabase, et les pages frontend communiquent avec le backend via des appels API REST sécurisés.</p>
+    </section>
+
+    <div class="footer">
+      IFRI MentorLink — Groupe 51 — PIL_2526_51 — Université d'Abomey-Calavi<br>
+      Projet Intégrateur 2025-2026
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const links    = document.querySelectorAll('.toc a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+    links.forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
+    });
+  });
+</script>
+</body>
 </html>
