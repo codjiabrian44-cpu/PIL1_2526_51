@@ -1,21 +1,20 @@
+import os
 from pathlib import Path
 from datetime import timedelta
-from decouple import Config, RepositoryEnv
+from urllib.parse import urlparse, parse_qs
+from decouple import config
 
 # ─────────────────────────────────────────────
 # CHEMINS DE BASE
 # ─────────────────────────────────────────────
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Charger le .env depuis la racine du dépôt (PIL1_2526_51/)
-config = Config(RepositoryEnv(BASE_DIR.parent / '.env'))
-
 # ─────────────────────────────────────────────
 # SÉCURITÉ
 # ─────────────────────────────────────────────
-SECRET_KEY = config('SECRET_KEY')
-DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+SECRET_KEY = config('SECRET_KEY', default='dev-secret-key-change-in-production')
+DEBUG = config('DEBUG', default=False, cast=bool)
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='.vercel.app,localhost,127.0.0.1').split(',')
 
 # ─────────────────────────────────────────────
 # APPLICATIONS INSTALLÉES
@@ -77,18 +76,34 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # ─────────────────────────────────────────────
-# BASE DE DONNÉES PostgreSQL — Supabase
+# BASE DE DONNÉES PostgreSQL
 # ─────────────────────────────────────────────
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres.mdnsbjtnhiptyaxlnsxy',
-        'PASSWORD': config('DB_PASSWORD'),
-        'HOST': 'aws-1-eu-central-1.pooler.supabase.com',
-        'PORT': '5432',
+_database_url = config('DATABASE_URL', default=None)
+if _database_url:
+    _parsed = urlparse(_database_url)
+    _query = parse_qs(_parsed.query)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed.path.lstrip('/'),
+            'USER': _parsed.username or '',
+            'PASSWORD': _parsed.password or '',
+            'HOST': _parsed.hostname or 'localhost',
+            'PORT': str(_parsed.port or 5432),
+            'OPTIONS': {'sslmode': _query['sslmode'][0]} if 'sslmode' in _query else {},
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': config('DB_NAME', default='postgres'),
+            'USER': config('DB_USER', default='postgres'),
+            'PASSWORD': config('DB_PASSWORD', default=''),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default='5432'),
+        }
+    }
 
 # ─────────────────────────────────────────────
 # VALIDATION DES MOTS DE PASSE
@@ -147,6 +162,7 @@ SIMPLE_JWT = {
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^http://localhost:\d+$",
     r"^http://127\.0\.0\.1:\d+$",
+    r"^https://.*\.vercel\.app$",
 ]
 CORS_ALLOW_CREDENTIALS = True
 
